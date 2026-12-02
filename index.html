@@ -79,6 +79,8 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
    untouched. Everything else only resolves — blur and opacity, no movement. */
 @keyframes eb-pile-in { from { scale:.26; opacity:0; filter:blur(14px); } 60% { opacity:1; } to { scale:1; opacity:1; filter:blur(0); } }
 @keyframes eb-soft-in { from { opacity:0; filter:blur(9px); } to { opacity:1; filter:blur(0); } }
+@keyframes eb-breeze { 0% { rotate:-1.1deg; } 28% { rotate:.5deg; } 52% { rotate:1.25deg; } 77% { rotate:-.15deg; } 100% { rotate:.85deg; } }
+@media (prefers-reduced-motion: reduce) { [data-eb-plate] { animation:none !important; } }
 @keyframes eb-swing-r { 0% { rotate:-.7deg; } 18% { rotate:-.13deg; } 38% { rotate:.55deg; } 52% { rotate:.7deg; } 70% { rotate:.1deg; } 86% { rotate:-.5deg; } 100% { rotate:-.7deg; } }
 @keyframes eb-sway-shadow { 0% { box-shadow:1px 1px 2px rgba(14,14,14,.10),5px 14px 30px rgba(14,14,14,.13); } 50% { box-shadow:2px 2.5px 3px rgba(14,14,14,.115),7px 18px 34px rgba(14,14,14,.145); } 100% { box-shadow:1px 1px 2px rgba(14,14,14,.10),5px 14px 30px rgba(14,14,14,.13); } }
 @keyframes eb-peek-out { from { opacity:1; } to { opacity:1; } }
@@ -97,6 +99,45 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 [data-eb-plate]:nth-child(2) { animation-delay:60ms; }
 [data-eb-plate]:nth-child(3) { animation-delay:120ms; }
 @keyframes eb-pre-out { to { opacity:0; visibility:hidden; } }
+/* ── home page daylight, drawn in code ──
+   Late sun from an unseen window at the left. The room sits in a cool blue shade;
+   a slanted window of warm light falls across the wall and the Photography stack,
+   split by the soft shadow of the window bars; a plant outside throws leaf shadows
+   that sway inside the light. Home page only; desktop only. */
+[data-eb-sun] { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; animation:eb-sun-in 1600ms cubic-bezier(.16,.84,.32,1) backwards; }
+@keyframes eb-sun-in { from { opacity:0; } to { opacity:1; } }
+/* cool shade over the whole room, deeper away from the window */
+[data-eb-sun] .cool { position:absolute; inset:0; background:
+    linear-gradient(100deg, rgba(104,126,168,.07) 0%, rgba(104,126,168,.13) 45%, rgba(92,114,160,.27) 100%),
+    linear-gradient(180deg, rgba(92,114,160,0) 50%, rgba(92,114,160,.10) 100%); }
+/* the window of sun, slanted the way late light falls */
+[data-eb-sun] .patch { position:absolute; left:14vw; top:-6vh; width:40vw; height:112vh; transform:skewX(-17deg); transform-origin:0 0; animation:eb-sun-drift 70s ease-in-out infinite alternate; }
+[data-eb-sun] .soft { position:absolute; inset:0; filter:blur(22px); }
+[data-eb-sun] .warm { position:absolute; inset:0; background:linear-gradient(172deg, rgba(255,236,198,.82) 0%, rgba(255,232,190,.96) 55%, rgba(255,226,180,.9) 100%); animation:eb-sun-breathe 23s ease-in-out infinite alternate; }
+/* a brighter core where the light lands most directly */
+[data-eb-sun] .hot { position:absolute; left:12%; right:8%; top:46%; bottom:4%; background:radial-gradient(closest-side, rgba(255,248,230,.85), rgba(255,248,230,0)); }
+/* the window bars' shadows, tinted by the sky */
+[data-eb-sun] .bar { position:absolute; left:47%; top:-2%; bottom:-2%; width:4.6vw; background:rgba(92,116,164,.42); }
+[data-eb-sun] .bar.h { left:-2%; right:-2%; top:57%; bottom:auto; width:auto; height:3.4vh; background:rgba(92,116,164,.26); }
+/* leaf shadows only exist where the sun falls: kept inside the patch, fading out at its soft edges */
+[data-eb-sun] .leafclip { position:absolute; inset:0; overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 10%, #000 86%, transparent 100%);
+  -webkit-mask-composite:source-in; mask-image:linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 10%, #000 86%, transparent 100%); mask-composite:intersect; }
+/* leaf shadows: drawn once on canvas, then only moved (cheap) */
+[data-eb-sun] canvas { position:absolute; mix-blend-mode:multiply; transform-origin:0% 40%; will-change:transform; }
+[data-eb-sun] canvas.near { left:-6%; top:14%; height:72%; opacity:.5; filter:blur(3px); animation:eb-leaf-a 8.5s ease-in-out infinite alternate; }
+[data-eb-sun] canvas.far { left:-12%; top:-2%; height:92%; opacity:.26; filter:blur(10px); animation:eb-leaf-b 12.5s ease-in-out infinite alternate; }
+@keyframes eb-leaf-a { 0% { transform:rotate(-1.6deg) translate(0,0); } 55% { transform:rotate(1deg) translate(.6vw,.4vh); } 100% { transform:rotate(-.4deg) translate(-.3vw,-.3vh); } }
+@keyframes eb-leaf-b { 0% { transform:rotate(1.2deg) translate(0,0); } 100% { transform:rotate(-1.4deg) translate(.8vw,-.5vh); } }
+@keyframes eb-sun-drift { from { transform:skewX(-17deg) translateX(0); } to { transform:skewX(-15deg) translateX(2vw); } }
+@keyframes eb-sun-breathe { 0% { opacity:1; } 60% { opacity:.84; } 100% { opacity:.96; } }
+/* over the prints: the same window of light as a gentle warm lift (no leaves), so the prints sit in the sun too */
+[data-eb-sunlift] { position:absolute; inset:0; z-index:11; pointer-events:none; overflow:hidden; mix-blend-mode:soft-light; opacity:.45; animation:eb-sun-in 1600ms cubic-bezier(.16,.84,.32,1) both; }
+[data-eb-sunlift] .patch { position:absolute; left:14vw; top:-6vh; width:40vw; height:112vh; transform:skewX(-17deg); transform-origin:0 0; filter:blur(22px); background:#FFEFD0; animation:eb-sun-drift 70s ease-in-out infinite alternate; }
+/* the room itself: floor in perspective, skirting, the corner to a side wall */
+[data-eb-sun] .roomsvg { position:absolute; inset:0; width:100%; height:100%; }
+@media (prefers-reduced-motion: reduce) { [data-eb-sun] *, [data-eb-sunlift] * { animation:none !important; } }
+@media (max-width: 759px) { [data-eb-sun], [data-eb-sunlift] { display:none; } }
 [data-eb-plate]:nth-child(4) { animation-delay:180ms; }
 [data-eb-plate]:nth-child(5) { animation-delay:240ms; }
 </style>
@@ -123,6 +164,38 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 </sc-if>
 
 <div ref="{{ roomRef }}" style="{{ roomStyle }}">
+
+  <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ true }}">
+    <div data-eb-sun="1" aria-hidden="true">
+      <div class="cool"></div>
+      <div class="patch">
+        <div class="soft">
+          <div class="warm"></div>
+          <div class="hot"></div>
+          <div class="bar"></div><div class="bar h"></div>
+        </div>
+        <div class="leafclip">
+          <canvas class="far" data-eb-leaves="7"></canvas>
+          <canvas class="near" data-eb-leaves="3"></canvas>
+        </div>
+      </div>
+      <svg class="roomsvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="eb-floor-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBFA5" stop-opacity="0"/><stop offset=".22" stop-color="#CDBFA5" stop-opacity=".45"/><stop offset=".6" stop-color="#D3C6AE" stop-opacity=".9"/><stop offset="1" stop-color="#E2D6C0"/></linearGradient>
+            <linearGradient id="eb-side-g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E6E8E" stop-opacity=".26"/><stop offset=".22" stop-color="#5E6E8E" stop-opacity=".10"/><stop offset="1" stop-color="#5E6E8E" stop-opacity=".16"/></linearGradient>
+            <linearGradient id="eb-floor-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5E6E8E" stop-opacity="0"/><stop offset=".55" stop-color="#5E6E8E" stop-opacity=".07"/><stop offset="1" stop-color="#5E6E8E" stop-opacity=".2"/></linearGradient>
+            <linearGradient id="eb-fade-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="1"/></linearGradient>
+            <mask id="eb-floor-fade" maskContentUnits="objectBoundingBox"><rect x="0" y="0" width="1" height="1" fill="url(#eb-fade-v)"/></mask>
+            <clipPath id="eb-floor-clip"><polygon points="0,846 1000,846 1000,1012 0,1012"/></clipPath>
+            <filter id="eb-floor-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9 5"/></filter>
+          </defs>
+          <polygon class="floorfill" points="0,846 1000,846 1000,1012 0,1012" fill="url(#eb-floor-g)"/>
+          <polygon class="floorsun" points="40,874 360,874 250,1000 -130,1000" fill="#FFE9C2" filter="url(#eb-floor-blur)"/>
+          <polygon points="0,846 1000,846 1000,1012 0,1012" fill="url(#eb-floor-shade)" opacity=".9" mask="url(#eb-floor-fade)"/>
+        </svg>
+    </div>
+    <div data-eb-sunlift="1" aria-hidden="true"><div class="patch"></div></div>
+  </sc-if>
 
   <div data-eb-grain="1" ref="{{ grainRef }}" style="position:absolute;inset:0;z-index:6;pointer-events:none;mix-blend-mode:multiply;opacity:.31;background-size:200px 200px;background-repeat:repeat;"></div>
 
@@ -570,6 +643,24 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
               <sc-for list="{{ z.peek }}" as="p" hint-placeholder-count="3">
                 <div data-eb-plate="1" style="{{ p.frameStyle }}"><div style="{{ p.imgStyle }}"></div></div>
               </sc-for>
+              <div aria-hidden="true" style="{{ z.hangStyle }}">
+                <svg viewBox="0 0 40 34" style="position:absolute;left:50%;top:0;width:40px;height:34px;transform:translateX(-50%);overflow:visible;">
+                  <ellipse cx="22" cy="6.4" rx="3.4" ry="2.4" fill="rgba(40,50,80,.22)"></ellipse>
+                  <path d="M20 5 L17.6 31 M20 5 L22.4 31" fill="none" stroke="#8E8B82" stroke-width="1.1" stroke-linecap="round"></path>
+                  <path d="M20 5 L17.6 31 M20 5 L22.4 31" fill="none" stroke="rgba(255,255,255,.45)" stroke-width=".6" stroke-dasharray="1 1.4"></path>
+                  <circle cx="20" cy="4.6" r="2.6" fill="#55524B"></circle>
+                  <circle cx="19.2" cy="3.8" r=".9" fill="rgba(255,255,255,.55)"></circle>
+                </svg>
+                <svg viewBox="0 0 18 54" style="position:absolute;left:50%;top:22px;width:17px;height:51px;transform:translateX(-50%);overflow:visible;filter:drop-shadow(5px 5px 3px rgba(40,50,80,.22));">
+                  <path d="M3 5 C3 2.2 5.4 .8 9 .8 C12.6 .8 15 2.2 15 5 L14.6 28 L14.2 50.6 C13.8 52.8 11.6 53.6 10 52.6 L9.75 25 L9 22.6 L8.25 25 L8 52.6 C6.4 53.6 4.2 52.8 3.8 50.6 L3.4 28 Z" fill="url(#eb-pin-wood)" stroke="rgba(66,38,14,.62)" stroke-width=".6" stroke-linejoin="round"></path>
+                  <path d="M3.4 5.5 C3.6 3 5.8 1.5 9 1.5" fill="none" stroke="rgba(255,244,222,.65)" stroke-width=".7" stroke-linecap="round"></path>
+                  <path d="M9 24 L9 52" stroke="rgba(52,28,8,.7)" stroke-width=".9"></path>
+                  <path d="M5.6 6 C6 16 5.2 30 6 46 M7.2 8 C7.4 20 6.8 34 7.4 48 M11 7 C10.6 18 11.4 32 10.8 47 M12.7 9 C12.4 22 13 36 12.5 46" fill="none" stroke="rgba(120,76,32,.34)" stroke-width=".45" stroke-linecap="round"></path>
+                  <path d="M3.2 21 C5 19.6 7 19.6 9 21 C11 19.6 13 19.6 14.8 21 L14.8 24.6 C13 26 11 26 9 24.6 C7 26 5 26 3.2 24.6 Z" fill="url(#eb-pin-metal)" stroke="rgba(30,30,28,.55)" stroke-width=".5"></path>
+                  <path d="M3.3 24.4 L3.6 38 M14.7 24.4 L14.4 38" fill="none" stroke="#9A9A93" stroke-width=".8" stroke-linecap="round"></path>
+                  <circle cx="9" cy="6" r="2.3" fill="rgba(36,20,6,.62)"></circle>
+                </svg>
+              </div>
             </div>
             <div ref="{{ z.capRef }}" style="{{ z.clusterCapStyle }}">
               <h1 style="{{ z.clusterTitleStyle }}">{{ z.line1 }} {{ z.line2 }}</h1>
@@ -1420,6 +1511,8 @@ const OUT_PAD = "clamp(30px,5vw,110px)";
 
 /* Motion — 13 Sep contract. Deep ease-out, ceiling 1200ms, scrubbed values linear. */
 const EASE = "cubic-bezier(.16,.84,.32,1)";
+/* walking between rooms: how long the room you leave takes to pass, and how long the next one takes to settle */
+const MOVE_OUT_MS = 560, MOVE_IN_MS = 900;
 const D_MICRO = 200;
 const D_REVEAL = 420;
 const D_GROUND = 560;
@@ -1507,6 +1600,7 @@ class Component extends DCLogic {
     this.measureRoom();
     this.measureCaps();
     this.measureBand();
+    this.drawLeaves();
     this.tickClock();
     this.clockT = setInterval(this.tickClock, 1000);
     /* the block must be measured with FINAL metrics: at mount the fallback face
@@ -1526,8 +1620,9 @@ class Component extends DCLogic {
     /* safety net: if the document timeline never advances, the entry keyframes
        would leave the front door on opacity 0. Land it either way. */
     this.entryT = setTimeout(() => {
+      /* only rescue what is actually stuck invisible, so the prints' breeze keeps running */
       document.querySelectorAll("[data-eb-line],[data-eb-plate]").forEach(n => {
-        n.style.animation = "none"; n.style.opacity = "1";
+        if (parseFloat(getComputedStyle(n).opacity) < 0.05) { n.style.animation = "none"; n.style.opacity = "1"; }
       });
     }, 1400);
     /* the preload is the room's own measure arriving: it counts to 100 on the
@@ -1634,6 +1729,7 @@ class Component extends DCLogic {
     this.measureRoom();
     this.measureCaps();
     this.measureBand();
+    this.drawLeaves();
     if (this.viewPref() === "grid" && !this.state.mob) this.syncRail(document.querySelector("[data-eb-gridwrap]"));
     if (this._flipFrom) { const from = this._flipFrom; this._flipFrom = null; this.playFlip(from); }
   }
@@ -1898,7 +1994,7 @@ class Component extends DCLogic {
     this.settleT = setTimeout(() => this.setState({ entered: true }), DROP_BASE + DROP_STAGGER_MAX + DROP_MS + D_REVEAL + 140);
   }
 
-  goIndex = () => this.setState({ zone: null, open: null });
+  goIndex = () => this.moveTo(null);
 
   goBack = () => {
     if (this.state.open !== null) return this.closePiece();
@@ -2021,6 +2117,44 @@ class Component extends DCLogic {
   /* the dark block that slides under the selected option */
   segInd(idx) {
     return `position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 2);background:#3A3935;box-shadow:0 1px 3px rgba(14,14,14,.18);transform:translateX(${idx * 100}%);transition:transform ${D_PANEL}ms ${EASE};pointer-events:none;`;
+  }
+  /* leaf shadows for the home page sunlight: a few drooping stems with pointed
+     leaves, drawn once per canvas (seeded, so the plant looks the same each visit) */
+  drawLeaves() {
+    document.querySelectorAll("canvas[data-eb-leaves]:not([data-drawn])").forEach(cv => {
+      cv.setAttribute("data-drawn", "1");
+      let seed = +cv.getAttribute("data-eb-leaves") || 1;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const W = 640, H = 960;
+      cv.width = W; cv.height = H;
+      cv.style.aspectRatio = W + " / " + H;
+      const g = cv.getContext("2d");
+      g.fillStyle = g.strokeStyle = "rgb(58,72,104)";
+      g.lineCap = "round";
+      const stems = 4 + Math.floor(rnd() * 2);
+      for (let s = 0; s < stems; s++) {
+        const y0 = 60 + s * (H - 160) / stems + rnd() * 80;
+        const len = 300 + rnd() * 260, droop = 70 + rnd() * 150, lift = -40 + rnd() * 60;
+        const P = (k) => { const u = 1 - k; return [-20 * u * u + 2 * u * k * (len * .55) + k * k * len, y0 * u * u + 2 * u * k * (y0 + lift) + k * k * (y0 + droop)]; };
+        g.lineWidth = 3 + rnd() * 2.5;
+        g.beginPath();
+        for (let k = 0; k <= 1.0001; k += .05) { const p = P(k); if (k === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }
+        g.stroke();
+        const leaves = 9 + Math.floor(rnd() * 8);
+        for (let l = 0; l < leaves; l++) {
+          const k = Math.min(1, .12 + .88 * (l / leaves) + rnd() * .03);
+          const p = P(k), q = P(Math.min(1, k + .02));
+          const ang = Math.atan2(q[1] - p[1], q[0] - p[0]) + (l % 2 ? 1 : -1) * (0.55 + rnd() * 0.7);
+          const L = 38 + rnd() * 46, Wd = 11 + rnd() * 10;
+          g.save(); g.translate(p[0], p[1]); g.rotate(ang);
+          g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(8, 0); g.stroke();
+          g.beginPath(); g.moveTo(6, 0);
+          g.quadraticCurveTo(6 + L * .45, -Wd, 6 + L, 0);
+          g.quadraticCurveTo(6 + L * .45, Wd, 6, 0);
+          g.fill(); g.restore();
+        }
+      }
+    });
   }
   gridOrder(items, chrono) {
     const rows = items.map((it, i) => ({ it, i }));
@@ -2528,30 +2662,33 @@ class Component extends DCLogic {
     const DEPTH = [-96, -78, -46, -34, 0];
     const YAW   = [-7.2, 6.4, -3.8, 3.2, 0];
     const off = (p, min) => `max(${min}px, calc(${PW} * ${p}))`;
+    /* the pile hangs on the wall from one clip at its top centre: every print turns
+       about that point, so the tops stay gathered under the clip and the bottoms fan.
+       Almost no depth: they lie flat against the wall. */
     const REST = [
-      `translate3d(calc(-1 * ${off(.155, 38)}),19px,${DEPTH[0]}px) rotateY(${YAW[0]}deg) rotate(-7.4deg)`,
-      `translate3d(${off(.145, 35)},21px,${DEPTH[1]}px) rotateY(${YAW[1]}deg) rotate(6.4deg)`,
-      `translate3d(calc(-1 * ${off(.085, 21)}),9px,${DEPTH[2]}px) rotateY(${YAW[2]}deg) rotate(-4.4deg)`,
-      `translate3d(${off(.078, 19)},11px,${DEPTH[3]}px) rotateY(${YAW[3]}deg) rotate(3.5deg)`,
-      "translate3d(0,0,0) rotateY(0deg) rotate(0deg)"
+      "translate3d(-5px,2px,-14px) rotate(-6.8deg)",
+      "translate3d(5px,3px,-12px) rotate(6deg)",
+      "translate3d(-3px,1px,-8px) rotate(-3.6deg)",
+      "translate3d(3px,1px,-5px) rotate(3deg)",
+      "translate3d(0,0,0) rotate(0deg)"
     ];
     const FAN = [
-      `translate3d(calc(-1 * ${off(.52, 96)}),12px,-64px) rotateY(-11deg) rotate(-13.2deg)`,
-      `translate3d(${off(.50, 92)},16px,-52px) rotateY(9.6deg) rotate(12.2deg)`,
-      `translate3d(calc(-1 * ${off(.42, 62)}),-4px,-24px) rotateY(-5.4deg) rotate(-8.6deg)`,
-      `translate3d(${off(.41, 58)},0,-16px) rotateY(4.6deg) rotate(7.4deg)`,
-      "translate3d(0,-12px,34px) rotateY(0deg) rotate(0deg)"
+      "translate3d(-9px,4px,-14px) rotate(-16deg)",
+      "translate3d(9px,5px,-12px) rotate(14.5deg)",
+      "translate3d(-6px,2px,-8px) rotate(-9.4deg)",
+      "translate3d(6px,2px,-5px) rotate(8.4deg)",
+      "translate3d(0,-4px,0) rotate(0deg)"
     ];
 
-    /* one light, so one shadow law: a plate deeper into the wall throws a
-       shorter, softer, weaker cast, and the wall's fall-off dims its paper.
+    /* one light, from the window at the left, so one shadow law: every print throws
+       its shadow to the right and a little down onto the wall, tinted by the cool room.
        t = 0 at the back of the pile, 1 at the front print. */
     const cast = t => {
-      const near = `${(1 + .6 * t).toFixed(2)}px ${(1 + 1 * t).toFixed(2)}px ${(2 + 3 * t).toFixed(1)}px rgba(14,14,14,${(.075 + .055 * t).toFixed(3)})`;
-      const far = `${(4 + 7 * t).toFixed(1)}px ${(10 + 20 * t).toFixed(1)}px ${(22 + 34 * t).toFixed(1)}px rgba(14,14,14,${(.095 + .105 * t).toFixed(3)})`;
+      const near = `${(1.2 + .8 * t).toFixed(2)}px ${(1.4 + .8 * t).toFixed(2)}px ${(2 + 2 * t).toFixed(1)}px rgba(30,36,52,${(.09 + .05 * t).toFixed(3)})`;
+      const far = `${(9 + 9 * t).toFixed(1)}px ${(10 + 8 * t).toFixed(1)}px ${(18 + 14 * t).toFixed(1)}px rgba(44,56,88,${(.08 + .08 * t).toFixed(3)})`;
       return near + "," + far;
     };
-    const CAST_HOT = "2.2px 3px 7px rgba(14,14,14,.15),14px 38px 68px rgba(14,14,14,.22)";
+    const CAST_HOT = "2.6px 3.4px 8px rgba(30,36,52,.16),24px 26px 44px rgba(44,56,88,.22)";
     /* one depth-of-field law: d is distance behind the front plate, 0 at the
        print in focus and 1 at the back of the pile. Defocus grows faster than
        distance, as a real lens does, so the step from 4th to 5th reads. */
@@ -2575,13 +2712,15 @@ class Component extends DCLogic {
           "position:absolute", "left:0", "top:0", `width:${PW}`, "box-sizing:border-box",
           "background:#FFF", "border:0", "padding:0",
           `box-shadow:${front && hot ? CAST_HOT : cast(k / 4)}`,
-          `transform:${hot ? FAN[k] : REST[k]}`, "transform-origin:50% 100%",
+          `transform:${hot ? FAN[k] : REST[k]}`, "transform-origin:50% 0%",
           "z-index:" + k, "backface-visibility:hidden",
-          `filter:url(#eb-wind-g-${k % 4}) brightness(${(.94 + .06 * (k / 4)).toFixed(3)}) contrast(${(.955 + .045 * (k / 4)).toFixed(3)})`,
+          /* the breeze that moves the leaf shadows also sways the prints from their clip;
+             no warp on the image itself, so the art stays sharp */
+          `filter:brightness(${(.94 + .06 * (k / 4)).toFixed(3)}) contrast(${(.955 + .045 * (k / 4)).toFixed(3)})`,
           `transition:transform 500ms ${EASE},box-shadow ${D_MICRO}ms ${EASE},filter ${D_MICRO}ms ${EASE}`,
-          `animation:eb-swing-r ${(5.1 + k * 0.6).toFixed(2)}s ease-in-out ${(-k * 0.9).toFixed(2)}s infinite`
+          `animation:eb-breeze ${(8.5 + k * 0.4).toFixed(2)}s ease-in-out ${(-k * 0.55).toFixed(2)}s infinite alternate`
         ].join(";") + ";",
-        imgStyle: `width:100%;aspect-ratio:1/1.414;background:#FFF url("${src}") no-repeat center/cover;opacity:${dof(k).opacity};filter:url(#eb-wind-m-${k % 4}) blur(${dof(k).blur}px) saturate(${dof(k).sat});transition:opacity ${D_MICRO}ms ${EASE};`
+        imgStyle: `width:100%;aspect-ratio:1/1.414;background:#FFF url("${src}") no-repeat center/cover;opacity:${dof(k).opacity};filter:blur(${dof(k).blur}px) saturate(${dof(k).sat});transition:opacity ${D_MICRO}ms ${EASE};`
       };
     });
 
@@ -2671,6 +2810,8 @@ class Component extends DCLogic {
       isIntro: isIndex, isSpine: other, isActive: active,
       clusterWrapStyle: `position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:${isPhoto ? "flex-end" : "flex-start"};justify-content:center;padding:${linesBot + topGap}px ${isPhoto ? IN_PAD : OUT_PAD} ${botPad}px ${isPhoto ? OUT_PAD : IN_PAD};box-sizing:border-box;`,
       clusterGroupStyle: `pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:${gapN}px;width:fit-content;max-width:100%;`,
+      /* nail, string and clothespin above the pile: the clip's jaws close on the prints' top edge */
+      hangStyle: "position:absolute;left:50%;top:-60px;width:40px;height:76px;transform:translate3d(-50%,0,6px);pointer-events:none;z-index:20;",
       stackStyle: `position:relative;flex:none;width:${PW};height:calc(${PW} * 1.414);margin-bottom:${bleed}px;perspective:${Math.round(pwNum * 5.2)}px;perspective-origin:50% 42%;transform-style:preserve-3d;`
         + (isIndex ? (this.state.arrive ? `animation:eb-pile-in ${D_HERO}ms ${EASE} ${isPhoto ? 0 : 110}ms both;` : "opacity:0;") : ""),
       pillStyle: `display:flex;align-items:center;justify-content:space-between;gap:16px;width:${PW};box-sizing:border-box;padding:min(10px,1.2vh) min(16px,1.4vw);border:1px solid rgba(14,14,14,${hot ? ".30" : ".16"});background:${hot ? "#FFFFFF" : "transparent"};box-shadow:${hot ? "0 1px 2px rgba(14,14,14,.06),0 6px 16px rgba(14,14,14,.10)" : "none"};transform:translateY(${hot ? "-1px" : "0"});font:500 clamp(9.5px,min(.8vw,1.3vh),13px)/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:${hot ? "#0E0E0E" : "#3A3A36"};transition:background ${D_MICRO}ms ${EASE},border-color ${D_MICRO}ms ${EASE},box-shadow ${D_MICRO}ms ${EASE},transform ${D_MICRO}ms ${EASE},color ${D_MICRO}ms ${EASE};`,
@@ -2748,19 +2889,35 @@ class Component extends DCLogic {
      reported where you were, and offered no way out. */
   /* moving between rooms runs the same wipe, bar only: the percentage belongs
      to arriving at the site, not to walking through it. */
-  stepTo(zone) {
-    if (this.stepT) return;
-    const t0 = performance.now();
-    this.setState({ wipe: true, step: 0 });
-    this.stepT = setInterval(() => {
-      const t = Math.min(1, (performance.now() - t0) / 520);
-      this.setState({ step: Math.round((1 - Math.pow(1 - t, 2.1)) * 100) });
-      if (t >= 1) {
-        clearInterval(this.stepT); this.stepT = null;
-        this.enter(zone);
-        setTimeout(() => this.setState({ wipe: false, step: 0 }), 620);
-      }
-    }, 40);
+  /* moving between rooms, like walking: the room you leave pushes past you towards
+     where you are heading and softens away; the next room settles in from a step
+     back. zone = the room to go to, or null for the home page. */
+  moveTo(zone) {
+    if (this.moveT) return;
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const go = () => { if (zone) this.enter(zone); else this.setState({ zone: null, open: null }); };
+    if (reduced || this.state.mob) { go(); return; }
+    const toRoom = !!zone;
+    this.setState({ moving: "out", moveTo: zone, moveIn: toRoom });
+    this.moveT = setTimeout(() => {
+      this.setState({ moving: "pre" });
+      go();
+      requestAnimationFrame(() => requestAnimationFrame(() => this.setState({ moving: "in" })));
+      this.moveT = setTimeout(() => { this.setState({ moving: null }); this.moveT = null; }, MOVE_IN_MS + 60);
+    }, MOVE_OUT_MS);
+  }
+  stepTo(zone) { this.moveTo(zone); }
+  /* the walk, on the room itself: out = pushing past towards the room you chose (or
+     drawing back, going home); pre = the next room waiting a step away; in = settling */
+  moveStyle() {
+    const mv = this.state.moving, toRoom = this.state.moveIn;
+    const aim = this.state.moveTo === "photo" ? "27% 46%" : this.state.moveTo === "gen" ? "73% 46%" : "50% 46%";
+    if (mv === "out") return toRoom
+      ? `transform-origin:${aim};transform:scale(1.45);filter:blur(6px);opacity:0;transition:transform ${MOVE_OUT_MS}ms cubic-bezier(.55,0,.78,.3),filter ${MOVE_OUT_MS}ms ease-in,opacity ${MOVE_OUT_MS - 140}ms ease-in 140ms;`
+      : `transform-origin:50% 46%;transform:scale(.86);filter:blur(5px);opacity:0;transition:transform ${MOVE_OUT_MS}ms cubic-bezier(.55,0,.78,.3),filter ${MOVE_OUT_MS}ms ease-in,opacity ${MOVE_OUT_MS - 140}ms ease-in 140ms;`;
+    if (mv === "pre") return `transform-origin:50% 46%;transform:scale(${toRoom ? .93 : 1.1});filter:blur(4px);opacity:0;transition:none;`;
+    if (mv === "in") return `transform-origin:50% 46%;transform:scale(1);filter:blur(0);opacity:1;transition:transform ${MOVE_IN_MS}ms cubic-bezier(.16,.84,.32,1),filter ${MOVE_IN_MS - 200}ms ease-out,opacity ${MOVE_IN_MS - 300}ms ease-out;`;
+    return "";
   }
 
   navModel() {
@@ -2769,7 +2926,7 @@ class Component extends DCLogic {
       const on = key === null ? !at : at === key;
       return {
         label,
-        onClick: () => { if (key === null) this.setState({ zone: null, open: null }); else { this.setState({ zone: key, open: null, entered: false }); this.settleSoon(); } },
+        onClick: () => { if (key === null) { if (at) this.moveTo(null); } else if (!at) this.moveTo(key); else { this.setState({ zone: key, open: null, entered: false }); this.settleSoon(); } },
         style: [
           "cursor:pointer", "white-space:nowrap", "width:fit-content",
           `font:${on ? 600 : 500} 10px/1 'JetBrains Mono',monospace`, "letter-spacing:.2em", "text-transform:uppercase",
@@ -2916,7 +3073,7 @@ class Component extends DCLogic {
       isMob: mob, isDesk: !mob,
       totalPrints: PHOTOS.length + GEN.length,
       roomStyle: "position:fixed;inset:0;background:#F5F8EF;background-image:radial-gradient(126% 104% at 16% -8%,rgba(255,255,255,.62),rgba(255,255,255,0) 58%),linear-gradient(118deg,rgba(14,14,14,0) 38%,rgba(14,14,14,.055) 100%);"
-        + (mob ? "overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;" : "overflow:hidden;"),
+        + (mob ? "overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;" : "overflow:hidden;") + this.moveStyle(),
       mobNav: mobNav, mobWalls: mobWalls, mobItems: mobItems,
       menuOpen: menuOpen, menuAria: menuOpen ? "Close menu" : "Open menu",
       toggleMenu: function () { self.setState({ menuOpen: !menuOpen }); },
