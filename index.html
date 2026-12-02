@@ -97,6 +97,39 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 [data-eb-plate]:nth-child(2) { animation-delay:60ms; }
 [data-eb-plate]:nth-child(3) { animation-delay:120ms; }
 @keyframes eb-pre-out { to { opacity:0; visibility:hidden; } }
+/* ── home page daylight, drawn in code ──
+   Late sun from an unseen window at the left. The room sits in a cool blue shade;
+   a slanted window of warm light falls across the wall and the Photography stack,
+   split by the soft shadow of the window bars; a plant outside throws leaf shadows
+   that sway inside the light. Home page only; desktop only. */
+[data-eb-sun] { position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden; animation:eb-sun-in 1600ms cubic-bezier(.16,.84,.32,1) both; }
+@keyframes eb-sun-in { from { opacity:0; } to { opacity:1; } }
+/* cool shade over the whole room, deeper away from the window */
+[data-eb-sun] .cool { position:absolute; inset:0; background:
+    linear-gradient(100deg, rgba(104,126,168,.07) 0%, rgba(104,126,168,.13) 45%, rgba(92,114,160,.27) 100%),
+    linear-gradient(180deg, rgba(92,114,160,0) 50%, rgba(92,114,160,.10) 100%); }
+/* the window of sun, slanted the way late light falls */
+[data-eb-sun] .patch { position:absolute; left:14vw; top:-6vh; width:40vw; height:112vh; transform:skewX(-17deg); transform-origin:0 0; animation:eb-sun-drift 70s ease-in-out infinite alternate; }
+[data-eb-sun] .soft { position:absolute; inset:0; filter:blur(22px); }
+[data-eb-sun] .warm { position:absolute; inset:0; background:linear-gradient(172deg, rgba(255,236,198,.82) 0%, rgba(255,232,190,.96) 55%, rgba(255,226,180,.9) 100%); animation:eb-sun-breathe 23s ease-in-out infinite alternate; }
+/* a brighter core where the light lands most directly */
+[data-eb-sun] .hot { position:absolute; left:12%; right:8%; top:46%; bottom:4%; background:radial-gradient(closest-side, rgba(255,248,230,.85), rgba(255,248,230,0)); }
+/* the window bars' shadows, tinted by the sky */
+[data-eb-sun] .bar { position:absolute; left:47%; top:-2%; bottom:-2%; width:4.6vw; background:rgba(92,116,164,.42); }
+[data-eb-sun] .bar.h { left:-2%; right:-2%; top:57%; bottom:auto; width:auto; height:3.4vh; background:rgba(92,116,164,.26); }
+/* leaf shadows: drawn once on canvas, then only moved (cheap) */
+[data-eb-sun] canvas { position:absolute; mix-blend-mode:multiply; transform-origin:0% 40%; will-change:transform; }
+[data-eb-sun] canvas.near { left:-16%; top:16%; height:70%; opacity:.5; filter:blur(3px); animation:eb-leaf-a 8.5s ease-in-out infinite alternate; }
+[data-eb-sun] canvas.far { left:-22%; top:-2%; height:92%; opacity:.26; filter:blur(10px); animation:eb-leaf-b 12.5s ease-in-out infinite alternate; }
+@keyframes eb-leaf-a { 0% { transform:rotate(-1.6deg) translate(0,0); } 55% { transform:rotate(1deg) translate(.6vw,.4vh); } 100% { transform:rotate(-.4deg) translate(-.3vw,-.3vh); } }
+@keyframes eb-leaf-b { 0% { transform:rotate(1.2deg) translate(0,0); } 100% { transform:rotate(-1.4deg) translate(.8vw,-.5vh); } }
+@keyframes eb-sun-drift { from { transform:skewX(-17deg) translateX(0); } to { transform:skewX(-15deg) translateX(2vw); } }
+@keyframes eb-sun-breathe { 0% { opacity:1; } 60% { opacity:.84; } 100% { opacity:.96; } }
+/* over the prints: the same window of light as a gentle warm lift (no leaves), so the prints sit in the sun too */
+[data-eb-sunlift] { position:absolute; inset:0; z-index:11; pointer-events:none; overflow:hidden; mix-blend-mode:soft-light; opacity:.45; animation:eb-sun-in 1600ms cubic-bezier(.16,.84,.32,1) both; }
+[data-eb-sunlift] .patch { position:absolute; left:14vw; top:-6vh; width:40vw; height:112vh; transform:skewX(-17deg); transform-origin:0 0; filter:blur(22px); background:#FFEFD0; animation:eb-sun-drift 70s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { [data-eb-sun] *, [data-eb-sunlift] * { animation:none !important; } }
+@media (max-width: 759px) { [data-eb-sun], [data-eb-sunlift] { display:none; } }
 [data-eb-plate]:nth-child(4) { animation-delay:180ms; }
 [data-eb-plate]:nth-child(5) { animation-delay:240ms; }
 </style>
@@ -123,6 +156,22 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 </sc-if>
 
 <div ref="{{ roomRef }}" style="{{ roomStyle }}">
+
+  <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ true }}">
+    <div data-eb-sun="1" aria-hidden="true">
+      <div class="cool"></div>
+      <div class="patch">
+        <div class="soft">
+          <div class="warm"></div>
+          <div class="hot"></div>
+          <div class="bar"></div><div class="bar h"></div>
+        </div>
+        <canvas class="far" data-eb-leaves="7"></canvas>
+        <canvas class="near" data-eb-leaves="3"></canvas>
+      </div>
+    </div>
+    <div data-eb-sunlift="1" aria-hidden="true"><div class="patch"></div></div>
+  </sc-if>
 
   <div data-eb-grain="1" ref="{{ grainRef }}" style="position:absolute;inset:0;z-index:6;pointer-events:none;mix-blend-mode:multiply;opacity:.31;background-size:200px 200px;background-repeat:repeat;"></div>
 
@@ -1507,6 +1556,7 @@ class Component extends DCLogic {
     this.measureRoom();
     this.measureCaps();
     this.measureBand();
+    this.drawLeaves();
     this.tickClock();
     this.clockT = setInterval(this.tickClock, 1000);
     /* the block must be measured with FINAL metrics: at mount the fallback face
@@ -1634,6 +1684,7 @@ class Component extends DCLogic {
     this.measureRoom();
     this.measureCaps();
     this.measureBand();
+    this.drawLeaves();
     if (this.viewPref() === "grid" && !this.state.mob) this.syncRail(document.querySelector("[data-eb-gridwrap]"));
     if (this._flipFrom) { const from = this._flipFrom; this._flipFrom = null; this.playFlip(from); }
   }
@@ -2021,6 +2072,44 @@ class Component extends DCLogic {
   /* the dark block that slides under the selected option */
   segInd(idx) {
     return `position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 2);background:#3A3935;box-shadow:0 1px 3px rgba(14,14,14,.18);transform:translateX(${idx * 100}%);transition:transform ${D_PANEL}ms ${EASE};pointer-events:none;`;
+  }
+  /* leaf shadows for the home page sunlight: a few drooping stems with pointed
+     leaves, drawn once per canvas (seeded, so the plant looks the same each visit) */
+  drawLeaves() {
+    document.querySelectorAll("canvas[data-eb-leaves]:not([data-drawn])").forEach(cv => {
+      cv.setAttribute("data-drawn", "1");
+      let seed = +cv.getAttribute("data-eb-leaves") || 1;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const W = 640, H = 960;
+      cv.width = W; cv.height = H;
+      cv.style.aspectRatio = W + " / " + H;
+      const g = cv.getContext("2d");
+      g.fillStyle = g.strokeStyle = "rgb(58,72,104)";
+      g.lineCap = "round";
+      const stems = 4 + Math.floor(rnd() * 2);
+      for (let s = 0; s < stems; s++) {
+        const y0 = 60 + s * (H - 160) / stems + rnd() * 80;
+        const len = 300 + rnd() * 260, droop = 70 + rnd() * 150, lift = -40 + rnd() * 60;
+        const P = (k) => { const u = 1 - k; return [-20 * u * u + 2 * u * k * (len * .55) + k * k * len, y0 * u * u + 2 * u * k * (y0 + lift) + k * k * (y0 + droop)]; };
+        g.lineWidth = 3 + rnd() * 2.5;
+        g.beginPath();
+        for (let k = 0; k <= 1.0001; k += .05) { const p = P(k); if (k === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); }
+        g.stroke();
+        const leaves = 9 + Math.floor(rnd() * 8);
+        for (let l = 0; l < leaves; l++) {
+          const k = Math.min(1, .12 + .88 * (l / leaves) + rnd() * .03);
+          const p = P(k), q = P(Math.min(1, k + .02));
+          const ang = Math.atan2(q[1] - p[1], q[0] - p[0]) + (l % 2 ? 1 : -1) * (0.55 + rnd() * 0.7);
+          const L = 38 + rnd() * 46, Wd = 11 + rnd() * 10;
+          g.save(); g.translate(p[0], p[1]); g.rotate(ang);
+          g.lineWidth = 1.6; g.beginPath(); g.moveTo(0, 0); g.lineTo(8, 0); g.stroke();
+          g.beginPath(); g.moveTo(6, 0);
+          g.quadraticCurveTo(6 + L * .45, -Wd, 6 + L, 0);
+          g.quadraticCurveTo(6 + L * .45, Wd, 6, 0);
+          g.fill(); g.restore();
+        }
+      }
+    });
   }
   gridOrder(items, chrono) {
     const rows = items.map((it, i) => ({ it, i }));
