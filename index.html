@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="assets/js/support.js"></script>
+<script type="module" src="assets/js/room3d.js?v=57"></script>
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F2E9D8"/><rect x="30" y="26" width="40" height="48" fill="#1E4FA3"/><rect x="36" y="32" width="28" height="36" fill="#E8792E"/></svg></template>
 </head>
 <body>
@@ -99,6 +100,29 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 [data-eb-plate]:nth-child(2) { animation-delay:60ms; }
 [data-eb-plate]:nth-child(3) { animation-delay:120ms; }
 @keyframes eb-pre-out { to { opacity:0; visibility:hidden; } }
+/* preloader: "Language of Life" across the width, letters rising into place one after another */
+.eb-pl { display:inline-block; opacity:0; animation:eb-pl-in 820ms cubic-bezier(.2,.8,.2,1) both; }
+.eb-pl-sp { width:.24em; }
+@keyframes eb-pl-in { 0% { opacity:0; transform:translateY(.24em) scale(.94); filter:blur(.07em); } 55% { opacity:1; } 100% { opacity:1; transform:none; filter:blur(0); } }
+@keyframes eb-pl-out { to { opacity:0; transform:translateY(-.35em) scale(.97); filter:blur(.05em); } }
+.eb-pl:nth-child(1) { animation-delay:0ms; }
+.eb-pl:nth-child(2) { animation-delay:55ms; }
+.eb-pl:nth-child(3) { animation-delay:110ms; }
+.eb-pl:nth-child(4) { animation-delay:165ms; }
+.eb-pl:nth-child(5) { animation-delay:220ms; }
+.eb-pl:nth-child(6) { animation-delay:275ms; }
+.eb-pl:nth-child(7) { animation-delay:330ms; }
+.eb-pl:nth-child(8) { animation-delay:385ms; }
+.eb-pl:nth-child(9) { animation-delay:440ms; }
+.eb-pl:nth-child(10) { animation-delay:495ms; }
+.eb-pl:nth-child(11) { animation-delay:550ms; }
+.eb-pl:nth-child(12) { animation-delay:605ms; }
+.eb-pl:nth-child(13) { animation-delay:660ms; }
+.eb-pl:nth-child(14) { animation-delay:715ms; }
+.eb-pl:nth-child(15) { animation-delay:770ms; }
+.eb-pl:nth-child(16) { animation-delay:825ms; }
+@media (prefers-reduced-motion: reduce) { .eb-pl { animation:none; opacity:1; } }
+
 /* ── home page daylight, drawn in code ──
    Late sun from an unseen window at the left. The room sits in a cool blue shade;
    a slanted window of warm light falls across the wall and the Photography stack,
@@ -138,6 +162,84 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 [data-eb-sun] .roomsvg { position:absolute; inset:0; width:100%; height:100%; }
 @media (prefers-reduced-motion: reduce) { [data-eb-sun] *, [data-eb-sunlift] * { animation:none !important; } }
 @media (max-width: 759px) { [data-eb-sun], [data-eb-sunlift] { display:none; } }
+/* the 3D room (assets/js/room3d.js) draws behind the home page on desktop; once it is
+   running, <html> has .eb-3d and the CSS room above steps aside. Without WebGL it never appears. */
+[data-eb-room3d] { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; opacity:0; transition:opacity 1400ms cubic-bezier(.16,.84,.32,1); }
+html.eb-3d [data-eb-room3d] { opacity:1; }
+[data-eb-room3d] canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+html.eb-3d [data-eb-sun] { display:none; }
+/* in the 3D room each print hangs from its own nail: no string */
+.eb-clipnail { display:none; }
+html.eb-3d .eb-clipnail { display:inline; }
+html.eb-3d .eb-clipstr, html.eb-3d [data-eb-string] { display:none; }
+/* the view dial: a steel plate screwed to the wall, a black knurled knob with a white pointer */
+[data-eb-dial] { display:none; }
+html.eb-3d [data-eb-seg] { display:none !important; }
+html.eb-3d [data-eb-dial] { display:flex; align-items:center; gap:14px; position:relative; }
+html.eb-3d [data-eb-draghint] { display:none !important; }
+.eb-dial-lab { cursor:pointer; font:500 9px/1 'JetBrains Mono',monospace; letter-spacing:.2em; text-transform:uppercase; color:#77736A;
+  text-shadow:0 1px 0 rgba(255,255,255,.7), 0 -1px 0 rgba(0,0,0,.12); transition:color 300ms; user-select:none; }
+[data-eb-dial][data-pos="wall"] .eb-dial-w, [data-eb-dial][data-pos="grid"] .eb-dial-g { color:#1E1C19; }
+.eb-dial-lab:hover { color:#4A4842; }
+.eb-dial-plate { cursor:pointer; position:relative; width:58px; height:58px; border-radius:50%; flex:none;
+  background:radial-gradient(circle at 34% 28%, #FBFBF9 0%, #D9DAD8 38%, #B4B6B5 72%, #9C9E9D 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 2px rgba(0,0,0,.18) inset, 3px 6px 9px rgba(60,48,30,.28), 1px 2px 2px rgba(60,48,30,.25); }
+.eb-dial-plate::before { content:""; position:absolute; inset:0; border-radius:50%; opacity:.5;   /* brushed, round and round */
+  background:repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.0) 0 1px, rgba(255,255,255,.35) 1px 1.6px, rgba(0,0,0,.04) 1.6px 2.4px); }
+.eb-dial-tick { position:absolute; top:50%; width:5px; height:1.4px; margin-top:-.7px; background:#3A3833; border-radius:1px; }
+.eb-dial-tick.l { left:3px; } .eb-dial-tick.r { right:3px; }
+.eb-dial-screw { position:absolute; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #F4F4F2, #8E908F); box-shadow:0 0 0 .5px rgba(0,0,0,.25); }
+.eb-dial-screw::after { content:""; position:absolute; left:.6px; right:.6px; top:1.5px; height:.8px; background:rgba(40,40,40,.55); }
+.eb-dial-screw.t { top:3.5px; } .eb-dial-screw.b { bottom:3.5px; }
+.eb-dial-knob { position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, #2A2826 0deg 5deg, #161514 5deg 10deg);
+  box-shadow:0 0 0 2.5px #232120, 0 1px 0 3px rgba(255,255,255,.25), 2px 4px 6px rgba(0,0,0,.4);
+  transition:transform 520ms cubic-bezier(.34,1.5,.5,1); transform:rotate(-90deg); }
+.eb-dial-knob::before { content:""; position:absolute; inset:5px; border-radius:50%;   /* the smooth cap on top of the grip */
+  background:radial-gradient(circle at 36% 30%, #4A4744 0%, #232120 55%, #121110 100%); box-shadow:0 1px 1px rgba(255,255,255,.12) inset; }
+[data-eb-dial][data-pos="grid"] .eb-dial-knob { transform:rotate(90deg); }
+.eb-dial-ptr { position:absolute; left:50%; top:4px; width:2px; height:10px; margin-left:-1px; background:#F4EFE6; border-radius:1px; z-index:1; }
+.eb-dial-plate:hover .eb-dial-knob { box-shadow:0 0 0 2.5px #232120, 0 1px 0 3px rgba(255,255,255,.4), 2px 5px 8px rgba(0,0,0,.45); }
+.eb-dial-plate:active .eb-dial-knob { filter:brightness(1.15); }
+/* with the 3D room behind every page, the page itself is see-through (the room is its background) */
+html.eb-3d [data-eb-roomroot] { background:transparent !important; }
+/* moving between rooms in 3D is a light crossfade: the page itself fades, without the zoom or blur */
+html.eb-3d [data-eb-roomroot] { filter:none !important; }
+/* the paper grain was made for the flat page; over the 3D room it greys everything, the prints included */
+html.eb-3d [data-eb-grain] { opacity:.08 !important; }
+/* the sun on the wall reaches both stacks, so a soft warm lift sits over both */
+html.eb-3d [data-eb-sunlift] { display:none; }
+/* in the 3D room the stacks and labels are drawn in 3D; the HTML ones stay in the page (fallback, screen
+   readers, and the click that opens a room) but are not shown */
+html.eb-3d [data-eb-enter] { visibility:hidden; }
+/* the title, Erik's intro and the print count are lettered on the wall in 3D, and the footer lies on the
+   bench as printed cards; the HTML versions stay in the page (search, screen readers, the real links) */
+html.eb-3d [data-eb-walltitle], html.eb-3d [data-eb-wallintro], html.eb-3d [data-eb-wallmeta], html.eb-3d [data-eb-foot] { visibility:hidden; }
+/* the label under each stack: a sheet of uncoated paper taped flat to the wall */
+@media (min-width: 760px) {
+  /* uncoated white paper: fine grain, a light top edge, faint shading where it bows off the wall */
+  [data-eb-label] { background-color:#FDFCF9;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .32 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 18%, rgba(255,255,255,0) 72%, rgba(110,96,76,.07) 100%),
+      linear-gradient(90deg, rgba(255,255,255,.25), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 80%, rgba(110,96,76,.05));
+    /* lying flat at the top (under the tape), so only a hairline shadow there; sun from the left pushes it right */
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 0 0 .5px rgba(30,28,24,.09), 1px 1px 1px rgba(40,34,24,.10), 2px 3px 6px -3px rgba(40,34,24,.16); }
+  /* the two bottom corners lift a little off the wall and throw a soft shadow */
+  [data-eb-label]::before, [data-eb-label]::after { content:""; position:absolute; z-index:-1; bottom:9px; width:44%; height:24%;
+    background:transparent; box-shadow:4px 11px 11px rgba(40,34,24,.24); pointer-events:none;
+    clip-path:inset(calc(100% + 9px) -40px -40px -40px); }   /* only the part that falls on the wall below the paper */
+  [data-eb-label]::before { left:7px; transform:rotate(-3.2deg); }
+  [data-eb-label]::after { right:7px; transform:rotate(3.6deg); }
+  /* matte paper tape with torn ends */
+  [data-eb-label] > .tape { position:absolute; top:-8px; width:50px; height:16px; z-index:2; pointer-events:none;
+    background:linear-gradient(180deg, rgba(250,246,236,.78), rgba(236,229,212,.74)); box-shadow:0 1px 1.5px rgba(40,34,24,.12);
+    clip-path:polygon(0 8%, 5% 0, 9% 14%, 13% 2%, 87% 0, 91% 12%, 95% 2%, 100% 10%, 98% 34%, 100% 52%, 97% 72%, 100% 90%, 95% 100%, 90% 88%, 85% 100%, 14% 100%, 9% 90%, 4% 100%, 0 92%, 2% 70%, 0 50%, 3% 30%); }
+  [data-eb-label] > .tape.l { left:-14px; transform:rotate(-38deg); }
+  [data-eb-label] > .tape.r { right:-14px; transform:rotate(35deg); }
+}
+@media (max-width: 759px) { [data-eb-label] > .tape { display:none; } }
+@media (max-width: 759px) { [data-eb-room3d] { display:none; } }
 [data-eb-plate]:nth-child(4) { animation-delay:180ms; }
 [data-eb-plate]:nth-child(5) { animation-delay:240ms; }
 </style>
@@ -145,40 +247,19 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 
 <sc-if value="{{ preOn }}" hint-placeholder-val="{{ true }}">
   <div style="{{ preWrapStyle }}">
-    <div style="display:flex;align-items:center;gap:18px;">
-      <span style="font:400 19px/1 'JetBrains Mono',monospace;color:#3A3A36;">[</span>
-      <div style="position:relative;width:min(148px,22vw);height:1px;background:rgba(14,14,14,.18);">
-        <div style="{{ preBarStyle }}"></div>
-      </div>
-      <span style="font:400 19px/1 'JetBrains Mono',monospace;color:#3A3A36;">]</span>
-      <sc-if value="{{ preFull }}" hint-placeholder-val="{{ true }}">
-        <span style="{{ preNumStyle }}">{{ preNum }}</span>
-      </sc-if>
-    </div>
-    <div style="{{ preFootStyle }}"><div style="position:absolute;left:0;right:0;bottom:clamp(60px,18vh,190px);display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:clamp(24px,7vw,120px);padding:0 clamp(24px,8vw,160px);">
-      <span style="justify-self:end;font:500 13px/1 'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#4A4A46;">The Language of Life Art Space</span>
-      <span style="justify-self:center;font:500 13px/1 'JetBrains Mono',monospace;letter-spacing:.22em;color:#A9A69E;white-space:nowrap;">{{ preCount }}</span>
-      <span style="justify-self:start;font:500 13px/1 'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;color:#3A3A36;">Portfolio'26</span>
-    </div></div>
+    <!-- the preloader is the site's name, one letter after another, filling the width -->
+    <div aria-label="Language of Life" role="img" style="{{ preMarkStyle }}"><span class="eb-pl">L</span><span class="eb-pl">a</span><span class="eb-pl">n</span><span class="eb-pl">g</span><span class="eb-pl">u</span><span class="eb-pl">a</span><span class="eb-pl">g</span><span class="eb-pl">e</span><span class="eb-pl eb-pl-sp"></span><span class="eb-pl">o</span><span class="eb-pl">f</span><span class="eb-pl eb-pl-sp"></span><span class="eb-pl">L</span><span class="eb-pl">i</span><span class="eb-pl">f</span><span class="eb-pl">e</span></div>
   </div>
 </sc-if>
 
-<div ref="{{ roomRef }}" style="{{ roomStyle }}">
+<!-- the 3D room (assets/js/room3d.js): one scene behind every page on desktop, kept across rooms -->
+<div data-eb-room3d="1" aria-hidden="true"></div>
+<div data-eb-roomroot="1" ref="{{ roomRef }}" style="{{ roomStyle }}">
 
   <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ true }}">
     <div data-eb-sun="1" aria-hidden="true">
       <div class="cool"></div>
-      <div class="patch">
-        <div class="soft">
-          <div class="warm"></div>
-          <div class="hot"></div>
-          <div class="bar"></div><div class="bar h"></div>
-        </div>
-        <div class="leafclip">
-          <canvas class="far" data-eb-leaves="7"></canvas>
-          <canvas class="near" data-eb-leaves="3"></canvas>
-        </div>
-      </div>
+      <!-- floor first, so the one window of light falls across wall and floor together -->
       <svg class="roomsvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="eb-floor-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CDBFA5" stop-opacity="0"/><stop offset=".22" stop-color="#CDBFA5" stop-opacity=".45"/><stop offset=".6" stop-color="#D3C6AE" stop-opacity=".9"/><stop offset="1" stop-color="#E2D6C0"/></linearGradient>
@@ -190,9 +271,19 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
             <filter id="eb-floor-blur" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="9 5"/></filter>
           </defs>
           <polygon class="floorfill" points="0,846 1000,846 1000,1012 0,1012" fill="url(#eb-floor-g)"/>
-          <polygon class="floorsun" points="40,874 360,874 250,1000 -130,1000" fill="#FFE9C2" filter="url(#eb-floor-blur)"/>
           <polygon points="0,846 1000,846 1000,1012 0,1012" fill="url(#eb-floor-shade)" opacity=".9" mask="url(#eb-floor-fade)"/>
         </svg>
+      <div class="patch">
+        <div class="soft">
+          <div class="warm"></div>
+          <div class="hot"></div>
+          <div class="bar"></div><div class="bar h"></div>
+        </div>
+        <div class="leafclip">
+          <canvas class="far" data-eb-leaves="7"></canvas>
+          <canvas class="near" data-eb-leaves="3"></canvas>
+        </div>
+      </div>
     </div>
     <div data-eb-sunlift="1" aria-hidden="true"><div class="patch"></div></div>
   </sc-if>
@@ -617,15 +708,15 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
     </nav>
 
     <div style="{{ bandHeadlineStyle }}">
-      <span style="{{ navHeadlineStyle }}">The Language of Life - LOL Art Space</span>
+      <span data-eb-walltitle="1" style="{{ navHeadlineStyle }}">The Language of Life - LOL Art Space</span>
     </div>
 
-    <div style="{{ bandCentreStyle }}">
+    <div data-eb-wallintro="1" style="{{ bandCentreStyle }}">
       <span style="display:flex;align-items:center;gap:8px;font:600 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#0E0E0E;"><span style="flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: rgb(14, 14, 14); transition: background 280ms cubic-bezier(0.16, 0.84, 0.32, 1);"></span>Erik Leung</span>
       <p style="margin:0;font:400 11.5px/1.75 'JetBrains Mono',monospace;letter-spacing:.055em;color:#4A4A46;text-wrap:pretty;">Visual storytelling through a different lens. Available in A4 and A3 on FSC-certified paper using giclée fine art 12-colour printing technology.</p>
     </div>
 
-    <div style="{{ bandRightStyle }}">
+    <div data-eb-wallmeta="1" style="{{ bandRightStyle }}">
       <span style="font:400 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#6A6862;">{{ time }} · Melbourne</span>
       <span style="font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#0E0E0E;">{{ totalPrints }} Prints</span>
       <span style="font:400 9.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#6A6862;">2026</span>
@@ -638,7 +729,7 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 
       <sc-if value="{{ z.isIntro }}" hint-placeholder-val="{{ true }}">
         <div style="{{ z.clusterWrapStyle }}">
-          <div onClick="{{ z.onEnter }}" onMouseEnter="{{ z.onHover }}" onMouseLeave="{{ z.offHover }}" style="{{ z.clusterGroupStyle }}">
+          <div data-eb-enter="{{ z.pillIdx }}" onClick="{{ z.onEnter }}" onMouseEnter="{{ z.onHover }}" onMouseLeave="{{ z.offHover }}" style="{{ z.clusterGroupStyle }}">
             <div style="{{ z.stackStyle }}">
               <sc-for list="{{ z.peek }}" as="p" hint-placeholder-count="3">
                 <div data-eb-plate="1" style="{{ p.frameStyle }}"><div style="{{ p.imgStyle }}"></div></div>
@@ -662,9 +753,14 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
                 </svg>
               </div>
             </div>
-            <div ref="{{ z.capRef }}" style="{{ z.clusterCapStyle }}">
+            <div ref="{{ z.capRef }}" data-eb-label="1" style="{{ z.clusterCapStyle }}">
+              <i class="tape l" aria-hidden="true"></i><i class="tape r" aria-hidden="true"></i>
+              <span style="{{ z.labArtistStyle }}">Erik Leung</span>
               <h1 style="{{ z.clusterTitleStyle }}">{{ z.line1 }} {{ z.line2 }}</h1>
-              <span style="{{ z.clusterMetaStyle }}">{{ z.clusterMeta }}</span>
+              <span style="{{ z.labLineStyle }}">2026</span>
+              <span style="{{ z.labLineStyle }}">Giclée fine art prints on FSC-certified paper, A4&nbsp;/&nbsp;A3</span>
+              <span style="{{ z.labCountStyle }}">{{ z.labCount }}</span>
+              <span style="{{ z.labFootStyle }}"><span>{{ z.labRoom }}</span><span>Enter →</span></span>
             </div>
           </div>
         </div>
@@ -678,9 +774,18 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
             <div style="height:34px;"></div>
             <div style="position:relative;display:flex;justify-content:center;align-items:center;height:34px;">
               <sc-if value="{{ z.isWall }}" hint-placeholder-val="{{ true }}">
-                <span style="position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;pointer-events:none;font:400 8.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;color:#8E8B82;text-transform:uppercase;">Drag · scroll</span>
+                <span data-eb-draghint="1" style="position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;white-space:nowrap;pointer-events:none;font:400 8.5px/1 'JetBrains Mono',monospace;letter-spacing:.18em;color:#8E8B82;text-transform:uppercase;">Drag · scroll</span>
               </sc-if>
-              <div style="position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;background:rgba(14,14,14,.07);border-radius:0;">
+              <!-- in the 3D room the switch is a real dial on the wall: turn it to WALL or GRID -->
+              <div data-eb-dial="1" data-pos="{{ z.dialPos }}" aria-label="View" role="group">
+                <span class="eb-dial-lab eb-dial-w" onClick="{{ z.onDialWall }}" role="button" aria-pressed="{{ z.dialWallOn }}">Wall</span>
+                <div class="eb-dial-plate" onClick="{{ z.onDialTurn }}" role="button" aria-label="Turn the dial to switch view">
+                  <i class="eb-dial-tick l"></i><i class="eb-dial-tick r"></i><i class="eb-dial-screw t"></i><i class="eb-dial-screw b"></i>
+                  <div class="eb-dial-knob"><i class="eb-dial-ptr"></i></div>
+                </div>
+                <span class="eb-dial-lab eb-dial-g" onClick="{{ z.onDialGrid }}" role="button" aria-pressed="{{ z.dialGridOn }}">Grid</span>
+              </div>
+              <div data-eb-seg="1" style="position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;background:rgba(14,14,14,.07);border-radius:0;">
                 <div style="{{ z.viewInd }}"></div>
                 <sc-for list="{{ z.viewBtns }}" as="b" hint-placeholder-count="2"><span onClick="{{ b.onClick }}" data-seg="{{ b.state }}" style="{{ b.style }}"><i style="{{ b.iconStyle }}"></i>{{ b.label }}</span></sc-for>
               </div>
@@ -747,8 +852,9 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
                     <path d="M4.2 20.6 L4.2 25 M6.4 20.2 L6.4 25.3 M11.6 20.2 L11.6 25.3 M13.8 20.6 L13.8 25" stroke="rgba(30,30,28,.4)" stroke-width=".5"></path>
                     <path d="M3.3 24.4 L3.6 38 M14.7 24.4 L14.4 38" fill="none" stroke="#9A9A93" stroke-width=".8" stroke-linecap="round"></path>
                     <circle cx="9" cy="6" r="2.3" fill="rgba(36,20,6,.62)"></circle>
-                    <path d="M6.2 6 Q9 7.3 11.8 6" fill="none" stroke="#8E8B82" stroke-width="1.3" stroke-linecap="round"></path>
-                    <path d="M6.2 6 Q9 7.3 11.8 6" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".8" stroke-dasharray="1 1.3"></path>
+                    <path class="eb-clipstr" d="M6.2 6 Q9 7.3 11.8 6" fill="none" stroke="#8E8B82" stroke-width="1.3" stroke-linecap="round"></path>
+                    <path class="eb-clipstr" d="M6.2 6 Q9 7.3 11.8 6" fill="none" stroke="rgba(255,255,255,.5)" stroke-width=".8" stroke-dasharray="1 1.3"></path>
+                    <g class="eb-clipnail"><ellipse cx="10.4" cy="7.6" rx="2.2" ry="1.7" fill="rgba(20,14,8,.35)"></ellipse><circle cx="9" cy="6" r="2" fill="url(#eb-pin-metal)" stroke="rgba(30,30,28,.6)" stroke-width=".45"></circle><circle cx="8.4" cy="5.4" r=".6" fill="rgba(255,255,255,.7)"></circle></g>
                   </svg>
                 </sc-if>
                 </div>
@@ -871,13 +977,13 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
   </sc-for>
 
   <sc-if value="{{ isIndex }}" hint-placeholder-val="{{ true }}">
-    <div style="{{ footRowStyle }}">
+    <div data-eb-foot="1" style="{{ footRowStyle }}">
       <span style="{{ footEyebrowStyle }}">THE LOL ART SPACE</span>
       <span style="font:400 10px/1 'JetBrains Mono',monospace;color:#A9A69E;">·</span>
-      <a href="https://www.etsy.com/shop/CommonPlacesArtSpace" target="_blank" rel="noopener" style="font:400 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#4A4A46;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(14,14,14,.18);padding-bottom:3px;transition:color 280ms cubic-bezier(.16,.84,.32,1),border-color 280ms cubic-bezier(.16,.84,.32,1);" style-hover="color:#0E0E0E;border-color:rgba(14,14,14,.45);">Etsy Store</a>
+      <a data-eb-foot-etsy="1" href="https://www.etsy.com/shop/CommonPlacesArtSpace" target="_blank" rel="noopener" style="font:400 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#4A4A46;text-transform:uppercase;text-decoration:none;border-bottom:1px solid rgba(14,14,14,.18);padding-bottom:3px;transition:color 280ms cubic-bezier(.16,.84,.32,1),border-color 280ms cubic-bezier(.16,.84,.32,1);" style-hover="color:#0E0E0E;border-color:rgba(14,14,14,.45);">Etsy Store</a>
       <span style="font:400 10px/1 'JetBrains Mono',monospace;color:#A9A69E;">·</span>
       <span style="font:400 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#6A6862;text-transform:uppercase;">© 2026 Erik Leung</span>
-      <span onClick="{{ onOpenCopyright }}" style="cursor:pointer;font:400 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#4A4A46;text-transform:uppercase;border-bottom:1px solid rgba(14,14,14,.18);padding-bottom:3px;transition:color 280ms cubic-bezier(.16,.84,.32,1),border-color 280ms cubic-bezier(.16,.84,.32,1);" style-hover="color:#0E0E0E;border-color:rgba(14,14,14,.45);">COPYRIGHT &amp; USE</span>
+      <span data-eb-foot-copy="1" onClick="{{ onOpenCopyright }}" style="cursor:pointer;font:400 10px/1 'JetBrains Mono',monospace;letter-spacing:.2em;color:#4A4A46;text-transform:uppercase;border-bottom:1px solid rgba(14,14,14,.18);padding-bottom:3px;transition:color 280ms cubic-bezier(.16,.84,.32,1),border-color 280ms cubic-bezier(.16,.84,.32,1);" style-hover="color:#0E0E0E;border-color:rgba(14,14,14,.45);">COPYRIGHT &amp; USE</span>
     </div>
   </sc-if>
   </sc-if>
@@ -1629,7 +1735,7 @@ class Component extends DCLogic {
        contract curve's own patience, then wipes. No spinner, no logo. */
     this.preStart = performance.now();
     this.preT = setInterval(() => {
-      const t = Math.min(1, (performance.now() - this.preStart) / 1150);
+      const t = Math.min(1, (performance.now() - this.preStart) / 1700);
       const eased = 1 - Math.pow(1 - t, 2.1);
       this.setState({ pre: Math.round(eased * 100) });
       if (t >= 1) {
@@ -1639,7 +1745,7 @@ class Component extends DCLogic {
            room is already opening as the overlay leaves, with no still frame
            in between. */
         this.setState({ arrive: true });
-        setTimeout(() => this.setState({ preGone: true }), 620);
+        setTimeout(() => this.setState({ preGone: true }), 860);
       }
     }, 40);
     this.grainCanvas = document.createElement("canvas");
@@ -2273,7 +2379,7 @@ class Component extends DCLogic {
        equals the air beneath the lowest print, so the wall reads hung rather
        than pressed to one edge. */
     const HOOK_CREST = 14, LAB_BAND = 39;
-    const cardHz = Math.max(56, Math.round(railH * 0.44));
+    const cardHz = Math.max(56, Math.round(railH * (this.state.mob ? 0.44 : 0.36)));
     const maxDropz = Math.round(railH * 0.11);
     const blockH = HOOK_CREST + CLIP_DROP + CAPTION_H + cardHz;
     /* Wall and Grid share one content line: the wall sits higher than dead centre
@@ -2800,6 +2906,10 @@ class Component extends DCLogic {
       scrollerHide: isGrid ? "visibility:hidden;pointer-events:none;" : "",
       gridWrapStyle: `position:absolute;left:0;right:0;bottom:0;top:calc(${gTop + Math.round((typeof window !== "undefined" ? window.innerHeight : 900) * 0.035)}px * (1 - var(--gp, 0)));z-index:4;overflow-y:auto;-webkit-mask-image:linear-gradient(to bottom, transparent 0, #000 calc(var(--gp, 0) * ${GRID_TOP_FADE}px));mask-image:linear-gradient(to bottom, transparent 0, #000 calc(var(--gp, 0) * ${GRID_TOP_FADE}px));box-sizing:border-box;padding:14px 36px 96px;filter:none;opacity:${anyOpen ? .35 : 1};pointer-events:${anyOpen ? "none" : "auto"};transition:filter ${D_GROUND}ms ${EASE},opacity ${D_GROUND}ms ${EASE};`,
       viewBtns: this.segBtns("view", [["wall", "Wall"], ["grid", "Grid"]], this.viewUi(), false),
+      dialPos: this.viewUi() === "grid" ? "grid" : "wall",
+      dialWallOn: this.viewUi() === "grid" ? "false" : "true", dialGridOn: this.viewUi() === "grid" ? "true" : "false",
+      onDialWall: () => this.setPref("view", "wall"), onDialGrid: () => this.setPref("view", "grid"),
+      onDialTurn: () => this.setPref("view", this.viewUi() === "grid" ? "wall" : "grid"),
       viewInd: this.segInd(this.viewUi() === "grid" ? 1 : 0),
       sortInd: this.segInd(this.sortPref() === "colour" ? 1 : 0),
       sortBtns: this.segBtns("sort", [["date", "Date"], ["colour", "Colour"]], this.sortPref(), false, true),
@@ -2818,8 +2928,17 @@ class Component extends DCLogic {
       pillIdx: isPhoto ? "01" : "02",
       pillLabel: isPhoto ? "Photography" : "Abstract Art",
       capRef: this.capRefs[zone],
-      clusterCapStyle: (isIndex ? (this.state.arrive ? `animation:eb-soft-in ${D_REVEAL}ms ${EASE} ${isPhoto ? 430 : 540}ms both;` : "opacity:0;") : "") + `flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:${capH}px;gap:${Math.max(4, Math.round(6 * capScale))}px;text-align:center;width:${capMax}px;max-width:${capMax}px;`,
-      clusterTitleStyle: `margin:0;font:600 ${titlePx}px/1.05 Archivo,sans-serif;letter-spacing:-.035em;color:#0E0E0E;`,
+      clusterCapStyle: (isIndex ? (this.state.arrive ? `animation:eb-soft-in ${D_REVEAL}ms ${EASE} ${isPhoto ? 430 : 540}ms both;` : "opacity:0;") : "") + `flex:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:${capH}px;gap:${Math.max(4, Math.round(6 * capScale))}px;text-align:center;width:${capMax}px;max-width:${capMax}px;`
+        /* on the home page the caption is a printed paper label on the wall, like a gallery card */
+        /* a printed sheet of paper taped to the wall: left-aligned, small and quiet (paper look lives in [data-eb-label]) */
+        + (isIndex && !this.state.mob ? `position:relative;width:${Math.round(Math.min(300, Math.max(220, pwNum * .92)))}px;max-width:${Math.round(Math.min(300, Math.max(220, pwNum * .92)))}px;box-sizing:border-box;align-items:flex-start;justify-content:flex-start;text-align:left;gap:${Math.round(4 * capScale)}px;padding:${Math.round(18 * capScale)}px ${Math.round(18 * capScale)}px ${Math.round(14 * capScale)}px;` : ""),
+      clusterTitleStyle: `margin:0;font:600 ${(titlePx * .62).toFixed(1)}px/1.1 Archivo,sans-serif;letter-spacing:-.025em;color:#0E0E0E;`,
+      labArtistStyle: `font:600 ${(metaPx * 1.05).toFixed(1)}px/1.2 Archivo,sans-serif;letter-spacing:.01em;color:#0E0E0E;`,
+      labLineStyle: `font:400 ${(metaPx * 1.0).toFixed(1)}px/1.45 Archivo,sans-serif;color:#4A4842;`,
+      labCountStyle: `font:500 ${(metaPx * 1.0).toFixed(1)}px/1.45 Archivo,sans-serif;color:#0E0E0E;margin-top:${Math.round(4 * capScale)}px;`,
+      labFootStyle: `align-self:stretch;display:flex;justify-content:space-between;margin-top:${Math.round(8 * capScale)}px;padding-top:${Math.round(8 * capScale)}px;border-top:1px solid rgba(14,14,14,.12);font:400 ${(metaPx * .85).toFixed(1)}px/1 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:${hot ? "#0E0E0E" : "#6A6862"};`,
+      labCount: list.length + " works",
+      labRoom: isPhoto ? "Room 01" : "Room 02",
       clusterMetaStyle: `font:400 ${metaPx}px/1.4 'JetBrains Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#4A4A46;`,
       clusterMeta: meta.clusterMeta,
       onHover: () => this.setState({ hover: zone }),
@@ -2912,6 +3031,18 @@ class Component extends DCLogic {
   moveStyle() {
     const mv = this.state.moving, toRoom = this.state.moveIn;
     const aim = this.state.moveTo === "photo" ? "27% 46%" : this.state.moveTo === "gen" ? "73% 46%" : "50% 46%";
+    /* in the 3D room the move is sideways, like walking along a gallery: the room you leave drifts left and fades,
+       the next one slides in from the right and fades up (the 3D wall pans with it, in room3d.js) */
+    if (typeof document !== "undefined" && document.documentElement.classList.contains("eb-3d")) {
+      /* the rooms sit in a row: Home, Photography, Abstract Art. Going further along walks right, going back walks left */
+      const order = { photo: 1, gen: 2 }, from = order[this.state.zone] || 0, to = order[this.state.moveTo] || 0;
+      if (mv === "out") this.moveDir = to >= from ? 1 : -1;   // decided as you leave, kept for the arrival
+      const dir = this.moveDir || 1;
+      if (mv === "out") return `transform:translateX(${-22 * dir}vw);opacity:0;transition:transform ${MOVE_OUT_MS}ms cubic-bezier(.55,0,.78,.3),opacity ${MOVE_OUT_MS - 60}ms ease-in;`;
+      if (mv === "pre") return `transform:translateX(${24 * dir}vw);opacity:0;transition:none;`;
+      if (mv === "in") return `transform:translateX(0);opacity:1;transition:transform ${MOVE_IN_MS}ms cubic-bezier(.16,.84,.32,1),opacity ${MOVE_IN_MS - 250}ms ease-out;`;
+      return "";
+    }
     if (mv === "out") return toRoom
       ? `transform-origin:${aim};transform:scale(1.45);filter:blur(6px);opacity:0;transition:transform ${MOVE_OUT_MS}ms cubic-bezier(.55,0,.78,.3),filter ${MOVE_OUT_MS}ms ease-in,opacity ${MOVE_OUT_MS - 140}ms ease-in 140ms;`
       : `transform-origin:50% 46%;transform:scale(.86);filter:blur(5px);opacity:0;transition:transform ${MOVE_OUT_MS}ms cubic-bezier(.55,0,.78,.3),filter ${MOVE_OUT_MS}ms ease-in,opacity ${MOVE_OUT_MS - 140}ms ease-in 140ms;`;
@@ -3151,7 +3282,8 @@ class Component extends DCLogic {
       preNumStyle: "font:500 19px/1 'JetBrains Mono',monospace;letter-spacing:.06em;color:#0E0E0E;font-variant-numeric:tabular-nums;white-space:pre;",
       preCount: `[ ${this.state.pre}% ]`,
       preFootStyle: `display:${this.state.preGone ? "none" : "block"};`,
-      preWrapStyle: `position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#F5F8EF;${(this.state.preGone ? this.state.step : this.state.pre) >= 100 ? `animation:eb-pre-out 560ms ${EASE} 60ms both;` : ""}`,
+      preWrapStyle: `position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:#F5F8EF;overflow:hidden;${(this.state.preGone ? this.state.step : this.state.pre) >= 100 ? `animation:eb-pre-out 640ms ${EASE} 200ms both;` : ""}`,
+      preMarkStyle: `font:600 min(12.2vw,24vh)/.92 Archivo,sans-serif;letter-spacing:-.045em;color:#0E0E0E;white-space:nowrap;${this.state.pre >= 100 ? `animation:eb-pl-out 700ms ${EASE} both;` : ""}`,
       preBarStyle: `position:absolute;left:0;top:0;bottom:0;width:${this.state.preGone ? this.state.step : this.state.pre}%;background:#0E0E0E;`,
       grainRef: this.grainRef,
       isIndex: !z,
