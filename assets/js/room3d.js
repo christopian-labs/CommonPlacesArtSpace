@@ -98,15 +98,27 @@ const music = (() => {
     stop() { if (!ctx || !playing) return; playing = false; clearInterval(timer); master.gain.setTargetAtTime(0, ctx.currentTime, .35); emit(); }
   };
 })();
-/* a small "now playing" note in the corner while music plays */
+/* a small "now playing" note in the corner while music plays: the title, then pause / play and next track */
 const nowPlaying = (() => {
-  let el = null;
+  let el = null, title, pp, nx;
+  const btnCss = "all:unset;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:22px;padding:0 7px;margin-left:6px;"
+    + "border-radius:2px;color:#1E1C19;box-shadow:0 0 0 1px rgba(14,14,14,.16);transition:background .2s,box-shadow .2s;";
   const show = () => {
-    if (!el) { el = document.createElement("div"); el.setAttribute("aria-live", "polite");
-      el.style.cssText = "position:fixed;left:24px;bottom:22px;z-index:2147482000;pointer-events:none;font:500 10px/1.4 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#3A3833;background:rgba(251,250,246,.82);padding:9px 12px;box-shadow:0 0 0 1px rgba(14,14,14,.08);backdrop-filter:blur(6px);transition:opacity .4s;opacity:0;";
-      document.body.appendChild(el); }
+    if (!el) {
+      el = document.createElement("div"); el.setAttribute("role", "group"); el.setAttribute("aria-label", "Record player");
+      el.style.cssText = "position:fixed;left:24px;bottom:22px;z-index:2147482000;display:flex;align-items:center;font:500 10px/1 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#3A3833;background:rgba(251,250,246,.86);padding:6px 6px 6px 12px;box-shadow:0 0 0 1px rgba(14,14,14,.08);backdrop-filter:blur(6px);transition:opacity .4s;opacity:0;pointer-events:none;";
+      title = document.createElement("span"); title.setAttribute("aria-live", "polite"); title.style.marginRight = "6px";
+      pp = document.createElement("button"); pp.type = "button"; pp.style.cssText = btnCss;
+      nx = document.createElement("button"); nx.type = "button"; nx.style.cssText = btnCss; nx.innerHTML = "Next&nbsp;›"; nx.setAttribute("aria-label", "Next track");
+      for (const b of [pp, nx]) { b.onmouseenter = () => b.style.background = "rgba(14,14,14,.06)"; b.onmouseleave = () => b.style.background = ""; }
+      pp.onclick = (e) => { e.stopPropagation(); music.toggle(); };
+      nx.onclick = (e) => { e.stopPropagation(); music.playOrNext(); };
+      el.append(title, pp, nx); document.body.appendChild(el);
+    }
     const on = music.playing || music.paused;
-    el.textContent = on ? `${music.playing ? "♪" : "❚❚"}  ${music.title}  ·  ${music.playing ? "playing" : "paused"}` : ""; el.style.opacity = on ? 1 : 0;
+    title.textContent = on ? `${music.playing ? "♪" : "❚❚"}  ${music.title}` : "";
+    pp.textContent = music.playing ? "Pause" : "Play"; pp.setAttribute("aria-label", music.playing ? "Pause music" : "Play music");
+    el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? "auto" : "none";
   };
   music.on(show); return { show };
 })();
@@ -252,6 +264,7 @@ function build(host) {
       const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
     const steel = new THREE.MeshPhysicalMaterial({ color: "#D9DCDF", metalness: .78, roughness: .24, roughnessMap: brush, bumpMap: brush, bumpScale: .12,
       anisotropy: .8, clearcoat: .35, clearcoatRoughness: .2, envMapIntensity: 1.9 });   // silver, satin-polished
+    homeG.userData.steel = steel;   // the record player's shelf is made of the same steel
     const seat = slab(3.2, .82, .05, steel); seat.rotation.x = -Math.PI / 2; seat.position.set(0, .615, z);   // a thin steel top
     for (const bx of [-1.38, 1.38]) { const leg = slab(.74, .59, .04, steel); leg.rotation.y = Math.PI / 2; leg.position.set(bx, .3, z); }
   }
@@ -456,7 +469,7 @@ function build(host) {
     words.remakeMeta = () => { homeG.remove(words.meta); words.meta.material.alphaMap.dispose(); words.meta.material.bumpMap.dispose(); words.meta.material.dispose(); words.meta = sculpt({ w: 7.4, h: .22, px: 420, raised: false, x: 0, y: 6.02, draw: drawMeta }); };
     /* Erik's intro, engraved, to the right of the stacks */
     const intro = txt("[data-eb-wallintro] p");
-    if (intro) sculpt({ w: 2.5, h: 1.2, px: 420, raised: false, x: 4.55, y: PIN_Y - .6, draw: (g, W, H) => {
+    if (intro) words.intro = sculpt({ w: 2.5, h: 1.2, px: 420, raised: false, x: 4.55, y: PIN_Y - .6, draw: (g, W, H) => {
       g.font = `700 ${Math.round(H * .075)}px 'JetBrains Mono', monospace`; if (g.letterSpacing !== undefined) g.letterSpacing = "5px"; g.fillText("ERIK LEUNG", 0, H * .1);
       if (g.letterSpacing !== undefined) g.letterSpacing = "0px";
       g.font = `500 ${Math.round(H * .064)}px 'JetBrains Mono', monospace`;
@@ -541,9 +554,10 @@ function build(host) {
     const g = new THREE.Group(); g.position.set(-4.3, 0, BACK + 1.9); g.rotation.y = .35; homeG.add(g);
     const put = (geo, mat, x, y, z, parent = g) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
     /* the console: an oak top on slim steel legs, a shelf of records below */
-    put(new THREE.BoxGeometry(1.5, .06, .75), wood, 0, .72, 0);
-    for (const [lx, lz] of [[-.7, -.33], [.7, -.33], [-.7, .33], [.7, .33]]) put(new THREE.CylinderGeometry(.018, .018, .7, 10), alu, lx, .35, lz);
-    put(new THREE.BoxGeometry(1.4, .02, .68), wood, 0, .2, 0);
+    const shelfSteel = homeG.userData.steel || alu;   // brushed steel, like the bench
+    put(new THREE.BoxGeometry(1.5, .04, .75), shelfSteel, 0, .73, 0);
+    for (const [lx, lz] of [[-.7, -.33], [.7, -.33], [-.7, .33], [.7, .33]]) put(new THREE.BoxGeometry(.035, .7, .035), shelfSteel, lx, .35, lz);
+    put(new THREE.BoxGeometry(1.4, .02, .68), shelfSteel, 0, .2, 0);
     const sleeveCols = ["#D9C9A8", "#2F3E46", "#C0583A", "#E8E2D6", "#7A8B6F"];
     sleeveCols.forEach((col, i) => { const sl = put(new THREE.BoxGeometry(.012, .42, .42), new THREE.MeshStandardMaterial({ color: col, roughness: .8, envMapIntensity: 0 }), -.55 + i * .035, .42, 0); sl.rotation.z = -.12 + i * .02; });
     /* the turntable: gloss black plinth, aluminium platter, a black record with fine grooves and a warm label */
@@ -573,8 +587,8 @@ function build(host) {
   /* the photo rooms: two lounge chairs facing the wall, cognac leather on oak */
   const roomG = new THREE.Group(); roomG.visible = false; scene.add(roomG);
   {
-    const oak = new THREE.MeshPhysicalMaterial({ color: "#B98B5E", roughness: .5, clearcoat: .25, clearcoatRoughness: .4, envMapIntensity: .4 });
-    const leather = new THREE.MeshPhysicalMaterial({ color: "#8E4F2A", roughness: .55, sheen: .4, sheenColor: new THREE.Color("#E0B48A"), sheenRoughness: .6, clearcoat: .15, clearcoatRoughness: .6, envMapIntensity: .35 });
+    const oak = homeG.userData.steel;   // the frames, like the bench: brushed steel
+    const leather = oak;   // the seat and back too: all brushed steel, like the bench
     const cushion = (w, h, d, r) => {   // a soft rounded block
       const sh = new THREE.Shape(), x = -w / 2 + r, y = -h / 2 + r;
       sh.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2); sh.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI);
@@ -590,20 +604,15 @@ function build(host) {
         add(new THREE.BoxGeometry(.05, .05, .7), oak, sx * .37, .58, .02);                                     // armrest
         for (const sz of [-1, 1]) add(new THREE.CylinderGeometry(.018, .024, .6, 12), oak, sx * .37, .3, sz * .3, sz * .1, 0);   // legs, splayed
       }
-      add(cushion(.7, .12, .62, .04), leather, 0, .42, .02);                                     // seat
-      add(cushion(.7, .5, .12, .04), leather, 0, .72, -.28, -.22);                                             // back, leaning
+      add(cushion(.7, .045, .62, .018), leather, 0, .4, .02);   // a thin steel seat                                     // seat
+      add(cushion(.7, .46, .045, .018), leather, 0, .7, -.29, -.2);   // and back                                             // back, leaning
     };
     chair(-1.45, BACK + 3.5, -.45); chair(1.45, BACK + 3.5, .45);   // a pair facing the wall, turned a little towards each other
     /* a low round coffee table between them: travertine on an oak drum, two art books and a cup */
-    const trav = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d"), r = rng(23);
-      g.fillStyle = "#E6DCCB"; g.fillRect(0, 0, 256, 256);
-      for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(${r() < .5 ? "170,150,120" : "250,244,232"},${.08 + r() * .14})`; const y = r() * 256; g.fillRect(0, y, 256, .6 + r() * 2.4); }
-      for (let k = 0; k < 160; k++) { g.fillStyle = "rgba(150,128,96,.35)"; g.beginPath(); g.ellipse(r() * 256, r() * 256, .6 + r() * 2.2, .4 + r() * .8, 0, 0, 7); g.fill(); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const table = new THREE.Group(); table.position.set(0, 0, BACK + 3.65); roomG.add(table);
     const tput = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; table.add(m); return m; };
-    tput(new THREE.CylinderGeometry(.52, .52, .06, 64), new THREE.MeshPhysicalMaterial({ map: trav, roughness: .42, clearcoat: .3, clearcoatRoughness: .35, envMapIntensity: .4 }), 0, .4, 0);
-    tput(new THREE.CylinderGeometry(.3, .32, .37, 48), oak, 0, .185, 0);
+    tput(new THREE.CylinderGeometry(.52, .52, .035, 64), oak, 0, .41, 0);   // a steel top
+    tput(new THREE.CylinderGeometry(.04, .04, .39, 24), oak, 0, .2, 0); tput(new THREE.CylinderGeometry(.28, .28, .02, 48), oak, 0, .01, 0);   // stem and foot
     const book = (w, d, t, col, y, ry) => tput(new THREE.BoxGeometry(w, t, d), new THREE.MeshStandardMaterial({ color: col, roughness: .75, envMapIntensity: .2 }), -.12, y, -.04, ry);
     book(.34, .26, .035, "#2F3B3A", .448, .25); book(.3, .23, .028, "#D9CDB5", .48, .1);
     const pot = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.06, 0], [.075, .04], [.07, .12], [.045, .17], [.04, .2], [.046, .21], [0, .21]].map(([x, y]) => new THREE.Vector2(x, y)), 40),
@@ -620,6 +629,7 @@ function build(host) {
   const mouse = new THREE.Vector2(), mouseNow = new THREE.Vector2();
   function size() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(5.2e6 / (w * h))));   // at most ~5 million pixels a frame
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = camera.aspect < 1.3 ? 52 : 38; camera.updateProjectionMatrix();
   }
   size();
@@ -682,12 +692,23 @@ function build(host) {
   fade.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;";
   host.appendChild(fade);
   let arrivedAt = 0;
+  function cutTo(d, toPos, toLook, ms = 900, done) {
+    renderer.render(scene, camera);
+    fade.width = canvas.width >> 1; fade.height = canvas.height >> 1;
+    try { fade.getContext("2d").drawImage(canvas, 0, 0, fade.width, fade.height); } catch (e) {}
+    fade.style.transition = "none"; fade.style.opacity = "1";
+    requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = "opacity 650ms cubic-bezier(.4,0,.2,1)"; fade.style.opacity = "0"; }));
+    const off = -d * PAN * .6;
+    base.copy(toPos); look.copy(toLook); base.x += off; look.x += off; walking = true; leaving = false;
+    const p0 = base.clone(), l0 = look.clone();
+    tween(ms, k => { const e = ease2(k); base.lerpVectors(p0, toPos, e); look.lerpVectors(l0, toLook, e); }, () => { walking = false; done && done(); });
+  }
   function arrive(d) {
     const now = performance.now(); if (now - arrivedAt < 400) return; arrivedAt = now;
-    walkDir = d;
+    walkDir = d; resetRoomZoom();
     renderer.render(scene, camera);                        // the old view, exactly as it is now
-    fade.width = canvas.width; fade.height = canvas.height;
-    try { fade.getContext("2d").drawImage(canvas, 0, 0); } catch (e) {}
+    fade.width = canvas.width >> 1; fade.height = canvas.height >> 1;   // half size: it is dissolving anyway
+    try { fade.getContext("2d").drawImage(canvas, 0, 0, fade.width, fade.height); } catch (e) {}
     fade.style.transition = "none"; fade.style.opacity = "1";
     requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.transition = "opacity 650ms cubic-bezier(.4,0,.2,1)"; fade.style.opacity = "0"; }));
     sync();                                                // which room is this now (stacks or not)
@@ -699,6 +720,7 @@ function build(host) {
   if (pageRoot) pageWatch.observe(pageRoot, { attributes: true, attributeFilter: ["style"] });
   function setMode(next, instant) {
     if (next === mode) return;
+    resetRoomZoom(); showTag("");
     mode = next; homeG.visible = next === "home"; roomG.visible = next === "room";   // the camera's arrival is arrive()'s job, timed to the page
   }
 
@@ -709,8 +731,9 @@ function build(host) {
     ndc.set((e.clientX - cr.left) / cr.width * 2 - 1, -((e.clientY - cr.top) / cr.height) * 2 + 1);
     mouse.copy(ndc);
     ray.setFromCamera(ndc, camera);
-    const targets = []; stacks.forEach(s => { targets.push(s.pivot); if (s.card) targets.push(s.card); }); if (cardTop) targets.push(cardTop); if (deck) targets.push(deck.group);
+    const targets = []; stacks.forEach(s => { targets.push(s.pivot); if (s.card) targets.push(s.card); }); if (cardTop) targets.push(cardTop); if (deck) targets.push(deck.group); if (words.intro) targets.push(words.intro);
     const hit = ray.intersectObjects(targets, true)[0]; if (!hit) return null;
+    if (words.intro && hit.object === words.intro) return { kind: "intro" };
     if (deck && hit.object === deck.knob) return { kind: "stop" };
     if (deck) { let o = hit.object; while (o && o !== deck.group) o = o.parent; if (o === deck.group) return { kind: "music" }; }
     if (hit.object === cardTop) {   // which line of the card: the Etsy link, the copyright link, or just the card
@@ -725,12 +748,101 @@ function build(host) {
     return null;
   }
   let hover = null;
+  /* ── Move closer, in the photo rooms ──
+     the prints there are part of the page, so walking up to one moves two things together: the camera
+     towards the print's spot on the wall, and the page scaled about that same spot by exactly as much as
+     the wall grows. Click again to view the piece; click the wall, scroll or Esc to step back. */
+  let closeCard = null, zooming = false, zoomS = 1;
+  const docEl = document.documentElement;
+  const wallZone = () => document.querySelector("[data-eb-viewzone]:not([data-eb-gridwrap])");
+  function setZoom(z) { docEl.style.setProperty("--eb-z", z.toFixed(4)); }
+  function wallPoint(px, py) {               // the point on the wall behind a screen position
+    const cr = canvas.getBoundingClientRect();
+    ndc.set((px - cr.left) / cr.width * 2 - 1, -((py - cr.top) / cr.height) * 2 + 1);
+    const cam = camera.clone(); cam.position.copy(home.pos); cam.lookAt(home.look); cam.updateMatrixWorld();
+    ray.setFromCamera(ndc, cam);
+    const t = (BACK - ray.ray.origin.z) / ray.ray.direction.z;
+    return ray.ray.origin.clone().addScaledVector(ray.ray.direction, t);
+  }
+  let zt = null;   // the walk: where the print is on screen (P), how much closer (s), where the camera ends (C1, L1)
+  /* p = 0 standing back, 1 close up. The camera moves straight toward the print and across so it ends centred;
+     the page is scaled and shifted by exactly what the camera does to the wall, so the two stay together */
+  function applyZoom(p) {
+    if (!zt) return;
+    base.lerpVectors(home.pos, zt.C1, p); look.lerpVectors(home.look, zt.L1, p);
+    const z = 1 / (1 - p * (1 - 1 / zt.s)), k = 1 - (1 - p) * z;
+    setZoom(z);
+    docEl.style.setProperty("--eb-tx", ((zt.cx - zt.px) * k).toFixed(1) + "px");
+    docEl.style.setProperty("--eb-ty", ((zt.cy - zt.py) * k).toFixed(1) + "px");
+  }
+  function zoomTo(card, ms = 1000, done) {
+    const vz = wallZone(); if (!vz) return;
+    const r = card.getBoundingClientRect(), lab = card.previousElementSibling && card.previousElementSibling.matches("[data-eb-lab]") ? card.previousElementSibling.getBoundingClientRect() : null;
+    const bottom = lab ? lab.bottom + 40 : r.bottom;   // the print and its caption, with room for the paragraph
+    const px = r.left + r.width / 2, py = (r.top - 24 + bottom) / 2;
+    const s = Math.max(1.3, Math.min(2.6, innerHeight * .72 / (bottom - r.top + 24)));
+    const vr = vz.getBoundingClientRect();
+    docEl.style.setProperty("--eb-zox", (px - vr.left) + "px"); docEl.style.setProperty("--eb-zoy", (py - vr.top) + "px");
+    const Q = wallPoint(px, py);
+    const C1 = Q.clone().add(home.pos.clone().sub(Q).multiplyScalar(1 / s)), L1 = Q.clone().add(home.look.clone().sub(Q).multiplyScalar(1 / s));
+    C1.add(Q.clone().sub(L1)); L1.copy(Q);                       // and across, so the print ends in the middle
+    const cr = canvas.getBoundingClientRect();
+    zt = { s, C1, L1, px, py, cx: cr.left + cr.width / 2, cy: cr.top + cr.height / 2 };
+    closeCard = card; zoomS = s; at = "card"; zooming = walking = true;
+    const t0 = performance.now(), D = reduced.matches ? 1 : ms;
+    const step = (n) => {
+      const e = ease(Math.min(1, (n - t0) / D)); applyZoom(e);
+      if (e < 1) requestAnimationFrame(step); else { zooming = walking = false; if (done) done(); }
+    };
+    requestAnimationFrame(step);
+  }
+  function stepBackRoom(ms = 800, done) {
+    if (!closeCard) { done && done(); return; }
+    closeCard = null; zooming = walking = true;
+    const t0 = performance.now(), D = reduced.matches ? 1 : ms;
+    const step = (n) => {
+      const e = ease(Math.min(1, (n - t0) / D)); applyZoom(1 - e);
+      if (e < 1) requestAnimationFrame(step); else { zooming = walking = false; at = "home"; zt = null; setZoom(1); if (done) done(); }
+    };
+    requestAnimationFrame(step);
+  }
+  function resetRoomZoom() { if (openNear) roomG.visible = mode === "room"; openNear = false; closeCard = null; zoomS = 1; zt = null; setZoom(1); docEl.style.setProperty("--eb-tx", "0px"); docEl.style.setProperty("--eb-ty", "0px"); if (at === "card") at = "home"; }
+  let passClick = false;
+  const onRoomClick = (e) => {
+    if (mode !== "room" || passClick) return;
+    const card = e.target.closest && e.target.closest('[data-eb-card][data-eb-open="0"]');
+    if (card) {
+      e.preventDefault(); e.stopPropagation();
+      if (zooming) return;
+      if (closeCard === card) {                // View more: step back as the piece opens
+        showTag("");
+        stepBackRoom(450, () => { passClick = true; card.click(); passClick = false; });
+      } else if (closeCard) stepBackRoom(450, () => zoomTo(card, 850));   // from one print to another: back a step, then in
+      else zoomTo(card);
+      return;
+    }
+    if (closeCard && !zooming) {               // a click on the wall: step back (menus and the dial still work)
+      const vz = wallZone();
+      if (vz && vz.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+      stepBackRoom();
+    }
+  };
+  const onRoomMove = (e) => {
+    const card = e.target.closest && e.target.closest('[data-eb-card][data-eb-open="0"]');
+    const vz = wallZone();
+    const text = zooming ? "" : card ? (closeCard === card ? "View<br>more" : "Move<br>closer") : closeCard && vz && vz.contains(e.target) ? "Step<br>back" : "";
+    showTag(text, e.clientX, e.clientY); if (text) tag.innerHTML = text;
+  };
+  addEventListener("wheel", () => { if (closeCard && !zooming) stepBackRoom(600); }, { passive: true });
+  if (window.__room3d) window.__room3d.state = () => ({ mode, at, zooming, walking, leaving, closeCard: !!closeCard, openNear: typeof openNear === "undefined" ? null : openNear });   // tuning only
   const onMove = (e) => {
+    if (mode === "room") { onRoomMove(e); return; }
     hover = blocked(e) || walking || mode !== "home" ? null : pick(e);
     const text = walking ? "" : hover
       ? (hover.kind === "prints" ? "View<br>more"
         : hover.kind === "music" ? (music.playing ? "Pause" : "Play<br>music")
         : hover.kind === "stop" ? "Next<br>track"
+        : hover.kind === "intro" ? (at === "intro" ? "Step<br>back" : "Move<br>closer")
         : hover.kind === "card" ? (at !== "bench" ? "Move<br>closer" : hover.part === "etsy" ? "Etsy<br>store ↗" : hover.part === "copy" ? "Copy-<br>right" : "Step<br>back")
         : at === "home" ? "Move<br>closer" : "Step<br>back")
       : at !== "home" && !blocked(e) ? "Step<br>back" : "";
@@ -748,6 +860,9 @@ function build(host) {
       (document.querySelectorAll("[data-eb-enter]")[stacks.indexOf(s)] || s.group).click();   // the page slides, the camera walks right with it
     } else if (h && h.kind === "music") { music.toggle(); tag.innerHTML = music.playing ? "Pause" : "Play<br>music";
     } else if (h && h.kind === "stop") { music.playOrNext();
+    } else if (h && h.kind === "intro" && at !== "intro") {   // Move closer: walk up to read Erik's words
+      at = "intro"; walk(new THREE.Vector3(4.3, PIN_Y - .1, BACK + 6.4), new THREE.Vector3(4.3, PIN_Y - .3, BACK), 1000);   // a few steps closer, not right up to it
+      showTag("Step<br>back"); tag.innerHTML = "Step<br>back";
     } else if (h && h.kind === "card" && at !== "bench") {   // Move closer: lean over the cards on the bench
       at = "bench"; walk(new THREE.Vector3(.78, 1.15, benchZ + 1.25), new THREE.Vector3(.78, seatTop + .2, benchZ), 1000);
       showTag("Step<br>back"); tag.innerHTML = "Step<br>back";
@@ -765,9 +880,11 @@ function build(host) {
       showTag("");
     }
   };
-  const onKey = (e) => { if (e.key === "Escape" && at !== "home" && !walking) { at = "home"; walk(home.pos.clone(), home.look.clone(), 900); showTag(""); } };
+  const onKey = (e) => { if (e.key === "Escape" && closeCard && !zooming) { stepBackRoom(); return; }
+    if (e.key === "Escape" && at !== "home" && !walking && mode === "home") { at = "home"; walk(home.pos.clone(), home.look.clone(), 900); showTag(""); } };
   addEventListener("pointermove", onMove);
   addEventListener("click", onClick, true);
+  addEventListener("click", onRoomClick, true);
   addEventListener("keydown", onKey);
 
   let raf = 0, first = true, frameCount = 0;
@@ -815,21 +932,50 @@ function build(host) {
   sunOver.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147480000;mix-blend-mode:multiply;";
   document.body.appendChild(sunOver);
   const so = sunOver.getContext("2d"), SO = .5;
+  const sunGlow = document.createElement("canvas");
+  sunGlow.style.cssText = sunOver.style.cssText.replace("multiply", "screen");
+  document.body.appendChild(sunGlow);
+  const gl = sunGlow.getContext("2d");
   const originOf = (el, cs) => { const o = cs.transformOrigin.split(" ").map(parseFloat); return [o[0] || 0, o[1] || 0]; };
+  let lightOn = null, lightTick = 0, openNear = false;
+  function showLight(on) {   // the light settles onto the prints over a second; it leaves at once
+    if (on === lightOn) return; lightOn = on;
+    for (const c of [sunOver, sunGlow]) {
+      if (on) { c.style.transition = "none"; c.style.opacity = "0"; c.style.display = ""; requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = "opacity 1.1s ease"; c.style.opacity = "1"; })); }
+      else c.style.display = "none";
+    }
+  }
   function lightPrints() {
+    const moving = leaving || performance.now() - arrivedAt < 2400 || zooming;   // the page slides and the prints are laid out: no light layers
+    const sheet = mode === "room" ? document.querySelector("[data-eb-sheet]") : null;
+    const isOpen = !!(sheet && sheet.offsetParent);
+    if (isOpen !== openNear && !zooming && mode === "room") {
+      /* opening a print is walking into its own room: the wall row slides away left as the visitor walks right,
+         then the single print's room comes in from the right (the page does the same with CSS). Closing walks back. */
+      openNear = isOpen;
+      if (isOpen) {
+        at = "open"; walkOut(520, 1);
+        setTimeout(() => { if (openNear) { roomG.visible = false; cutTo(1, new THREE.Vector3(0, 3.4, BACK + 9.6), new THREE.Vector3(0, 3.3, BACK)); } }, 520);   // the print's room: just the wall, the window light and the floor
+      } else {
+        roomG.visible = true; cutTo(-1, home.pos.clone(), home.look.clone(), 900, () => { if (at === "open") at = "home"; });
+      }
+    }
+    const want = mode === "room" && !moving && !walking && !document.querySelector("[data-eb-gridwrap]");
+    showLight(want);
+    if (!want || (lightTick++ & 1)) return;   // 30 times a second is plenty for slow leaf shadows
     const W = Math.round(innerWidth * SO), H = Math.round(innerHeight * SO);
-    if (sunOver.width !== W || sunOver.height !== H) { sunOver.width = W; sunOver.height = H; } else so.clearRect(0, 0, W, H);
-    if (mode !== "room" || document.querySelector('[data-eb-open="1"], [data-eb-gridwrap]')) return;
-    const cards = document.querySelectorAll('[data-eb-card][data-eb-open="0"]');
+    for (const [c, x] of [[sunOver, so], [sunGlow, gl]]) { if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } else x.clearRect(0, 0, W, H); }
+    const shown = (el) => +getComputedStyle(el).opacity > .97;   // still being laid on the wall: no light yet
+    const cards = isOpen ? [] : document.querySelectorAll('[data-eb-card][data-eb-open="0"]');
     let any = false;
-    so.save(); so.beginPath();
+    const pth = new Path2D();
     cards.forEach(card => {
       const r = card.getBoundingClientRect();
-      if (r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight || !r.width) return;
+      if (r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight || !r.width || !shown(card)) return;
       const hitEl = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
       if (!hitEl || !card.contains(hitEl)) return;          // something else (a panel, the menu) is in front
       /* the print's corners, turned by its swing and tilt */
-      const w = card.offsetWidth, h = card.offsetHeight;
+      const w = card.offsetWidth, h = card.offsetHeight, sc = r.width / w || 1;   // sc: the page's zoom
       let pts = [[0, 0], [w, 0], [w, h], [0, h]];
       const swing = card.firstElementChild, tilt = swing && swing.firstElementChild;
       for (const el of [tilt, swing]) {
@@ -838,17 +984,28 @@ function build(host) {
         pts = pts.map(([x, y]) => { const q = m.transformPoint(new DOMPoint(x - ox, y - oy)); return [q.x + ox, q.y + oy]; });
       }
       const sx = r.left, sy = r.top;   // the card's own box is not turned; its children are
-      pts.forEach(([x, y], i) => { const X = (x + sx) * SO, Y = (y + sy) * SO; i ? so.lineTo(X, Y) : so.moveTo(X, Y); });
-      so.closePath(); any = true;
+      pts.forEach(([x, y], i) => { const X = (x * sc + sx) * SO, Y = (y * sc + sy) * SO; i ? pth.lineTo(X, Y) : pth.moveTo(X, Y); });
+      pth.closePath(); any = true;
     });
-    if (!any) { so.restore(); return; }
-    so.clip();
-    /* lit wall → white (no change), shade → a soft grey, a touch warm */
-    so.filter = "grayscale(1) brightness(1.55) contrast(1.5)";
+    /* the captions are lettering on the wall: the room's own light already falls there */
+    /* an open print keeps its true colours: no light layer over it */
+    if (!any) return;
+    /* shade: the wall reads about 162/255 in shade and 231 in sun. Map that so sunlit paper is untouched
+       and shaded paper drops to about three quarters, as the 3D prints on the home page do */
+    so.save(); so.clip(pth);
+    so.filter = "grayscale(1) brightness(1.08)";
     so.drawImage(canvas, 0, 0, W, H);
-    so.filter = "none"; so.globalCompositeOperation = "multiply"; so.fillStyle = "#FFFAF3"; so.fillRect(0, 0, W, H);
+    so.filter = "none"; so.globalAlpha = .34; so.fillStyle = "#FFFFFF"; so.fillRect(0, 0, W, H);
+    so.globalAlpha = 1; so.globalCompositeOperation = "multiply"; so.fillStyle = "#FFF8EE"; so.fillRect(0, 0, W, H);   // shade is a touch cool, sun a touch warm
     so.globalCompositeOperation = "source-over";
     so.restore();
+    /* sun: where the patch of sunlight falls, a warm glow lifts the colours (screen blend) */
+    gl.save(); gl.clip(pth);
+    gl.filter = "grayscale(1) brightness(.6) contrast(8)";   // only the direct sun (wall ≈231) passes, shade (≈162) goes black
+    gl.drawImage(canvas, 0, 0, W, H);
+    gl.filter = "none"; gl.globalCompositeOperation = "multiply"; gl.fillStyle = "#4A3618"; gl.fillRect(0, 0, W, H);
+    gl.globalCompositeOperation = "source-over";
+    gl.restore();
   }
   const onVis = () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (!raf) raf = requestAnimationFrame(frame); };
   document.addEventListener("visibilitychange", onVis);
@@ -857,7 +1014,7 @@ function build(host) {
   return {
     host, canvas, setMode, hasStacks: () => stacks.length > 0, buildStacks,
     dispose() {
-      cancelAnimationFrame(raf); ro.disconnect(); pageWatch.disconnect(); sunOver.remove();
+      cancelAnimationFrame(raf); ro.disconnect(); pageWatch.disconnect(); removeEventListener("click", onRoomClick, true); setZoom(1); sunOver.remove(); sunGlow.remove();
       document.removeEventListener("visibilitychange", onVis);
       removeEventListener("pointermove", onMove); removeEventListener("click", onClick, true); removeEventListener("keydown", onKey);
       tag.remove(); document.documentElement.style.cursor = "";

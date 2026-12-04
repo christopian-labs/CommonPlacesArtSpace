@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="assets/js/support.js"></script>
-<script type="module" src="assets/js/room3d.js?v=57"></script>
+<script type="module" src="assets/js/room3d.js?v=81"></script>
 <template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#F2E9D8"/><rect x="30" y="26" width="40" height="48" fill="#1E4FA3"/><rect x="36" y="32" width="28" height="36" fill="#E8792E"/></svg></template>
 </head>
 <body>
@@ -63,6 +63,11 @@ html[data-mobbar-hidden] [data-eb-mobbar] { transform:translateY(-100%); }
 @keyframes eb-wire-in { from { stroke-dashoffset:700; } to { stroke-dashoffset:0; } }
 @keyframes eb-panel-a { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:none; } }
 @keyframes eb-panel-b { from { opacity:0; transform:translateY(12px) scale(.985); } to { opacity:1; transform:none; } }
+/* 3D room: each print is laid on the wall from the right, with a small settle */
+@keyframes eb-lay-in { from { opacity:0; transform:translateX(160px) rotate(1.5deg); } 55% { opacity:1; } 80% { transform:translateX(-5px) rotate(-.3deg); } to { opacity:1; transform:none; } }
+@keyframes eb-lay-line { from { opacity:0; transform:translateX(120px); } to { opacity:1; transform:none; } }
+html.eb-3d [data-eb-card] { animation-name:eb-lay-in !important; }
+html.eb-3d [data-eb-lab] { animation-name:eb-lay-line !important; }
 @keyframes eb-line-in { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
 @keyframes eb-plate-in { from { opacity:0; } to { opacity:1; } }
 @keyframes eb-head-in { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
@@ -172,42 +177,91 @@ html.eb-3d [data-eb-sun] { display:none; }
 .eb-clipnail { display:none; }
 html.eb-3d .eb-clipnail { display:inline; }
 html.eb-3d .eb-clipstr, html.eb-3d [data-eb-string] { display:none; }
-/* the view dial: a steel plate screwed to the wall, a black knurled knob with a white pointer */
+/* the view dial: a small brushed-steel plate screwed flat to the wall, WALL and GRID engraved in the metal,
+   a little black knob between them; it throws a soft shadow down and to the right, like the bench */
 [data-eb-dial] { display:none; }
 html.eb-3d [data-eb-seg] { display:none !important; }
-html.eb-3d [data-eb-dial] { display:flex; align-items:center; gap:14px; position:relative; }
 html.eb-3d [data-eb-draghint] { display:none !important; }
-.eb-dial-lab { cursor:pointer; font:500 9px/1 'JetBrains Mono',monospace; letter-spacing:.2em; text-transform:uppercase; color:#77736A;
-  text-shadow:0 1px 0 rgba(255,255,255,.7), 0 -1px 0 rgba(0,0,0,.12); transition:color 300ms; user-select:none; }
-[data-eb-dial][data-pos="wall"] .eb-dial-w, [data-eb-dial][data-pos="grid"] .eb-dial-g { color:#1E1C19; }
-.eb-dial-lab:hover { color:#4A4842; }
-.eb-dial-plate { cursor:pointer; position:relative; width:58px; height:58px; border-radius:50%; flex:none;
-  background:radial-gradient(circle at 34% 28%, #FBFBF9 0%, #D9DAD8 38%, #B4B6B5 72%, #9C9E9D 100%);
-  box-shadow:0 1px 0 rgba(255,255,255,.8) inset, 0 -1px 2px rgba(0,0,0,.18) inset, 3px 6px 9px rgba(60,48,30,.28), 1px 2px 2px rgba(60,48,30,.25); }
-.eb-dial-plate::before { content:""; position:absolute; inset:0; border-radius:50%; opacity:.5;   /* brushed, round and round */
-  background:repeating-radial-gradient(circle at 50% 50%, rgba(255,255,255,.0) 0 1px, rgba(255,255,255,.35) 1px 1.6px, rgba(0,0,0,.04) 1.6px 2.4px); }
-.eb-dial-tick { position:absolute; top:50%; width:5px; height:1.4px; margin-top:-.7px; background:#3A3833; border-radius:1px; }
-.eb-dial-tick.l { left:3px; } .eb-dial-tick.r { right:3px; }
-.eb-dial-screw { position:absolute; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #F4F4F2, #8E908F); box-shadow:0 0 0 .5px rgba(0,0,0,.25); }
-.eb-dial-screw::after { content:""; position:absolute; left:.6px; right:.6px; top:1.5px; height:.8px; background:rgba(40,40,40,.55); }
-.eb-dial-screw.t { top:3.5px; } .eb-dial-screw.b { bottom:3.5px; }
-.eb-dial-knob { position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%;
-  background:repeating-conic-gradient(from 0deg, #2A2826 0deg 5deg, #161514 5deg 10deg);
-  box-shadow:0 0 0 2.5px #232120, 0 1px 0 3px rgba(255,255,255,.25), 2px 4px 6px rgba(0,0,0,.4);
-  transition:transform 520ms cubic-bezier(.34,1.5,.5,1); transform:rotate(-90deg); }
-.eb-dial-knob::before { content:""; position:absolute; inset:5px; border-radius:50%;   /* the smooth cap on top of the grip */
-  background:radial-gradient(circle at 36% 30%, #4A4744 0%, #232120 55%, #121110 100%); box-shadow:0 1px 1px rgba(255,255,255,.12) inset; }
+html.eb-3d [data-eb-dial] { display:flex; align-items:center; gap:7px; position:relative; height:30px; padding:0 10px 0 11px; border-radius:3px;
+  background:linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 40%, rgba(0,0,0,.05)),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.14) 0 1px, rgba(0,0,0,.035) 1px 2px, rgba(255,255,255,0) 2px 3px),
+    linear-gradient(90deg, #C9CBCC, #E4E5E4 30%, #D2D4D4 60%, #BDBFC0);
+  box-shadow:0 0 0 .5px rgba(40,40,40,.28), 0 1px 0 rgba(255,255,255,.65) inset, 0 -1px 0 rgba(0,0,0,.1) inset,
+    1px 2px 2px rgba(50,40,25,.22), 3px 6px 9px rgba(50,40,25,.14); }
+html.eb-3d [data-eb-dial]::before, html.eb-3d [data-eb-dial]::after { content:""; position:absolute; top:50%; width:4px; height:4px; margin-top:-2px; border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #F2F2F0, #8A8C8C); box-shadow:0 0 0 .5px rgba(0,0,0,.3); }
+html.eb-3d [data-eb-dial]::before { left:3.5px; } html.eb-3d [data-eb-dial]::after { right:3.5px; }
+.eb-dial-lab { cursor:pointer; font:600 7.5px/1 'JetBrains Mono',monospace; letter-spacing:.16em; text-transform:uppercase; color:#8D8F8F;
+  text-shadow:0 1px 0 rgba(255,255,255,.75), 0 -.5px 0 rgba(0,0,0,.25); transition:color 300ms; user-select:none; padding:6px 0; }
+[data-eb-dial][data-pos="wall"] .eb-dial-w, [data-eb-dial][data-pos="grid"] .eb-dial-g { color:#2A2C2C; }
+.eb-dial-lab:hover { color:#4E5050; }
+.eb-dial-plate { cursor:pointer; position:relative; width:24px; height:24px; border-radius:50%; flex:none;
+  background:radial-gradient(circle, #9C9E9E 0 58%, #E8E9E8 70%, #B9BBBB 100%);
+  box-shadow:0 1px 1px rgba(0,0,0,.25) inset, 0 1px 0 rgba(255,255,255,.6); }
+.eb-dial-tick, .eb-dial-screw { display:none; }
+.eb-dial-knob { position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%;
+  background:repeating-conic-gradient(from 0deg, #2C2A28 0deg 7deg, #141312 7deg 14deg);
+  box-shadow:0 0 0 1px #1A1918, 1px 2px 3px rgba(0,0,0,.45);
+  transition:transform 480ms cubic-bezier(.34,1.5,.5,1); transform:rotate(-90deg); }
+.eb-dial-knob::before { content:""; position:absolute; inset:2.5px; border-radius:50%;
+  background:radial-gradient(circle at 36% 30%, #57534F 0%, #262422 55%, #121110 100%); box-shadow:0 .5px .5px rgba(255,255,255,.15) inset; }
 [data-eb-dial][data-pos="grid"] .eb-dial-knob { transform:rotate(90deg); }
-.eb-dial-ptr { position:absolute; left:50%; top:4px; width:2px; height:10px; margin-left:-1px; background:#F4EFE6; border-radius:1px; z-index:1; }
-.eb-dial-plate:hover .eb-dial-knob { box-shadow:0 0 0 2.5px #232120, 0 1px 0 3px rgba(255,255,255,.4), 2px 5px 8px rgba(0,0,0,.45); }
-.eb-dial-plate:active .eb-dial-knob { filter:brightness(1.15); }
+.eb-dial-ptr { position:absolute; left:50%; top:2px; width:1.5px; height:6px; margin-left:-.75px; background:#F4EFE6; border-radius:1px; z-index:1; }
+.eb-dial-plate:hover .eb-dial-knob { box-shadow:0 0 0 1px #1A1918, 1px 3px 4px rgba(0,0,0,.5); }
+.eb-dial-plate:active .eb-dial-knob { filter:brightness(1.2); }
+/* in the 3D room each caption is lettering on the wall itself, like the home wall: the title raised and dark
+   like the headline (a soft shadow below-right, as the sun casts it), the details engraved into the plaster */
+html.eb-3d [data-eb-lab] { height:auto !important; box-sizing:border-box; margin-top:10px; padding:0; gap:0 !important; background:none; box-shadow:none; }
+html.eb-3d [data-eb-lab] [data-eb-cap1] { width:100% !important; margin-bottom:7px; }
+html.eb-3d [data-eb-lab] [data-eb-cap1] > span:first-child { white-space:normal !important; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2;
+  font:600 12.5px/1.15 Archivo, sans-serif !important; letter-spacing:-.01em !important; color:#262320;
+  text-shadow:.6px .8px 0 rgba(255,255,255,.35), 1.2px 1.6px 1.5px rgba(78,69,54,.42); }
+html.eb-3d [data-eb-lab] [data-eb-cap1] > span:last-child,
+html.eb-3d [data-eb-lab] div:not([data-eb-cap1]):not([data-eb-labintro]) > span {
+  color:#7C7466 !important; text-shadow:0 1px 0 rgba(255,255,255,.55), 0 -.6px 0 rgba(60,52,40,.35); }
+html.eb-3d [data-eb-lab] div:not([data-eb-cap1]):not([data-eb-labintro]) > div { box-shadow:0 1px 0 rgba(255,255,255,.5), 0 .5px 1px rgba(0,0,0,.25) inset; opacity:.9; }   /* the colour strip, painted on */
+/* hovering a print: its one-line introduction appears under the caption, engraved like the rest */
+html.eb-3d [data-eb-labintro] { position:static !important; display:block !important; max-height:0; overflow:hidden; margin-top:0;
+  opacity:0 !important; transform:translateY(-3px) !important; transition:max-height 420ms cubic-bezier(.16,.84,.32,1), opacity 320ms ease, transform 420ms cubic-bezier(.16,.84,.32,1), margin-top 420ms !important; }
+html.eb-3d [data-eb-lab]:has(+ [data-eb-card]:hover) [data-eb-labintro] { max-height:70px; margin-top:8px; opacity:1 !important; transform:none !important; }
+html.eb-3d [data-eb-labintro] > span { color:#4E473C !important; font:400 10.5px/1.45 Archivo, sans-serif !important; text-shadow:0 1px 0 rgba(255,255,255,.5), 0 -.5px 0 rgba(60,52,40,.25); }
+/* Move closer: the wall of prints zooms with the 3D camera, about the chosen print (values set by room3d.js) */
+html.eb-3d [data-eb-viewzone]:not([data-eb-gridwrap]) { transform-origin:var(--eb-zox, 50%) var(--eb-zoy, 50%); transform:translate(var(--eb-tx, 0px), var(--eb-ty, 0px)) scale(var(--eb-z, 1)); }
+html.eb-3d [data-eb-card] { cursor:none; }
+/* ── the open print: its own room ──
+   opening a print walks into a room of its own, the way the site moves between rooms: the wall row slides away
+   to the left (the camera walks right, room3d.js), then the print comes in from the right, hung on the wall from a
+   clip and a nail, with its title and story lettered on the wall to its right. Closing walks back the other way. */
+@keyframes eb-piece-in { from { opacity:0; transform:translateX(24vw); } to { opacity:1; transform:none; } }
+html.eb-3d [data-eb-detail] { background:transparent !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; align-items:center;
+  animation:eb-piece-in 900ms cubic-bezier(.16,.84,.32,1) 520ms both; }
+html.eb-3d [data-eb-viewzone]:not([data-eb-gridwrap]) { transition:opacity 700ms ease .25s, translate 900ms cubic-bezier(.16,.84,.32,1) .2s; }
+html.eb-3d:has([data-eb-open="1"]) [data-eb-viewzone]:not([data-eb-gridwrap]) { translate:-22vw 0; opacity:0; transition:translate 520ms cubic-bezier(.55,0,.78,.3), opacity 460ms ease-in; }
+html.eb-3d:has([data-eb-open="1"]) [data-eb-card] { opacity:0 !important; }
+html.eb-3d [data-eb-dial] { transition:opacity 400ms ease; }
+html.eb-3d:has([data-eb-open="1"]) [data-eb-dial] { opacity:0; pointer-events:none; }
+html.eb-3d [data-eb-sheet] { overflow:visible !important; cursor:zoom-in; transform:none !important; opacity:1 !important;
+  box-shadow:0 0 0 .5px rgba(60,50,35,.12), 1px 2px 3px rgba(40,30,20,.16), 10px 22px 34px rgba(60,48,30,.24) !important; }
+html.eb-3d [data-eb-sheet]::before { content:""; position:absolute; left:50%; top:-40px; width:30px; height:104px; margin-left:-15px; z-index:5; pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 62'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' x2='1'%3E%3Cstop offset='0' stop-color='%23B98A55'/%3E%3Cstop offset='.45' stop-color='%23E4C08F'/%3E%3Cstop offset='1' stop-color='%23A97A47'/%3E%3C/linearGradient%3E%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23F2F2F0'/%3E%3Cstop offset='1' stop-color='%238E8E8A'/%3E%3C/linearGradient%3E%3CradialGradient id='n' cx='.38' cy='.32'%3E%3Cstop offset='0' stop-color='%23F4F4F2'/%3E%3Cstop offset='1' stop-color='%237E807F'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='10.4' cy='5.4' rx='2.4' ry='1.8' fill='rgba%2820,14,8,.35%29'/%3E%3Ccircle cx='9' cy='4' r='2.2' fill='url%28%23n%29' stroke='rgba%2830,30,28,.6%29' stroke-width='.4'/%3E%3Cpath d='M3 11 C3 8.2 5.4 6.8 9 6.8 C12.6 6.8 15 8.2 15 11 L14.6 34 L14.2 56.6 C13.8 58.8 11.6 59.6 10 58.6 L9.75 31 L9 28.6 L8.25 31 L8 58.6 C6.4 59.6 4.2 58.8 3.8 56.6 L3.4 34 Z' fill='url%28%23w%29' stroke='rgba%2866,38,14,.6%29' stroke-width='.6'/%3E%3Cpath d='M9 30 L9 58' stroke='rgba%2852,28,8,.7%29' stroke-width='.9'/%3E%3Cpath d='M5.6 12 C6 22 5.2 36 6 52 M12.7 15 C12.4 28 13 42 12.5 52' fill='none' stroke='rgba%28120,76,32,.34%29' stroke-width='.45'/%3E%3Cpath d='M3.2 27 C5 25.6 7 25.6 9 27 C11 25.6 13 25.6 14.8 27 L14.8 30.6 C13 32 11 32 9 30.6 C7 32 5 32 3.2 30.6 Z' fill='url%28%23m%29' stroke='rgba%2830,30,28,.55%29' stroke-width='.5'/%3E%3C/svg%3E") no-repeat center/contain; filter:drop-shadow(1px 3px 2px rgba(40,26,10,.3)); }
+/* the text: lettering on the wall, no panel. Title raised and dark like the headline, the rest engraved */
+html.eb-3d [data-eb-textcol] { height:auto !important; max-height:80vh; align-self:center; padding:0 0 4px !important; gap:12px !important;
+  border-left:0 !important; background:none; opacity:1 !important; transform:none !important; }
+html.eb-3d [data-eb-textcol] p { font-size:15.5px !important; line-height:1.6 !important; }
+html.eb-3d [data-eb-textcol] h3 { font-size:clamp(28px, 2.5vw, 40px) !important; line-height:1.04 !important; margin-top:4px !important; color:#262320; text-shadow:.8px 1px 0 rgba(255,255,255,.35), 1.6px 2.2px 2px rgba(78,69,54,.4); }
+html.eb-3d [data-eb-textcol] p, html.eb-3d [data-eb-textcol] span, html.eb-3d [data-eb-textcol] div { text-shadow:0 1px 0 rgba(255,255,255,.5), 0 -.5px 0 rgba(60,52,40,.22); }
+html.eb-3d [data-eb-textcol] p { color:#3A342C !important; }
+html.eb-3d [data-eb-textcol] [style*="border-top"] { border-top-color:rgba(60,50,35,.16) !important; }
+html.eb-3d [data-eb-textcol] span[title="Close"] { background:transparent !important; border-color:rgba(60,50,35,.25) !important; border-radius:50% !important; width:34px !important; height:34px !important; }
+html.eb-3d [data-eb-thumbs] > div { border:3px solid #FFFFFF !important; box-shadow:0 0 0 .5px rgba(60,50,35,.14), 2px 5px 10px rgba(60,48,30,.2); }
+html.eb-3d [data-eb-thumbs] > div[style*="#0E0E0E"] { outline:1.5px solid #2A2724; outline-offset:2px; }
+
 /* with the 3D room behind every page, the page itself is see-through (the room is its background) */
 html.eb-3d [data-eb-roomroot] { background:transparent !important; }
 /* moving between rooms in 3D is a light crossfade: the page itself fades, without the zoom or blur */
 html.eb-3d [data-eb-roomroot] { filter:none !important; }
 /* the paper grain was made for the flat page; over the 3D room it greys everything, the prints included */
-html.eb-3d [data-eb-grain] { opacity:.08 !important; }
+html.eb-3d [data-eb-grain] { display:none !important; }   /* the 3D wall has its own plaster; a full-page blend layer only slows the slide */
 /* the sun on the wall reaches both stacks, so a soft warm lift sits over both */
 html.eb-3d [data-eb-sunlift] { display:none; }
 /* in the 3D room the stacks and labels are drawn in 3D; the HTML ones stay in the page (fallback, screen
@@ -829,7 +883,7 @@ html.eb-3d [data-eb-walltitle], html.eb-3d [data-eb-wallintro], html.eb-3d [data
                       <span data-eb-cap3="1" style="flex:1;min-width:0;font:400 8.5px/1.2 'JetBrains Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#6A6862;overflow:hidden;text-overflow:ellipsis;">{{ it.capC }}</span>
                     </div>
                   </sc-if>
-                  <div style="{{ it.introStyle }}"><span style="{{ it.introBodyStyle }}">{{ it.intro }}</span></div>
+                  <div data-eb-labintro="1" style="{{ it.introStyle }}"><span style="{{ it.introBodyStyle }}">{{ it.intro }}</span></div>
                 </div>
                 <div onClick="{{ it.onClick }}" onMouseEnter="{{ it.onEnterCard }}" onMouseLeave="{{ it.onLeaveCard }}" data-eb-card="1" data-eb-open="{{ it.openFlag }}" style="{{ it.cardStyle }}">
                 <div style="{{ it.swingStyle }}">
@@ -894,19 +948,19 @@ html.eb-3d [data-eb-walltitle], html.eb-3d [data-eb-wallintro], html.eb-3d [data
           </sc-if>
 
           <sc-if value="{{ z.hasOpen }}" hint-placeholder-val="{{ false }}">
-                    <div style="{{ z.openPanelStyle }}">
+                    <div data-eb-detail="1" style="{{ z.openPanelStyle }}">
                       <div style="{{ z.open.stageStyle }}">
                         <div onClick="{{ closePiece }}" style="position:absolute;inset:0;cursor:zoom-out;"></div>
-                        <div style="{{ z.open.sheetStyle }}" onClick="{{ z.open.onToggleLightbox }}" role="img" aria-label="{{ z.open.title }}">
+                        <div data-eb-sheet="1" style="{{ z.open.sheetStyle }}" onClick="{{ z.open.onToggleLightbox }}" role="img" aria-label="{{ z.open.title }}">
                           <div style="{{ z.open.sheetImgStyle }}"></div>
                         </div>
-                        <div style="{{ z.open.thumbRowStyle }}">
+                        <div data-eb-thumbs="1" style="{{ z.open.thumbRowStyle }}">
                           <sc-for list="{{ z.open.plateThumbs }}" as="th" hint-placeholder-count="6">
                             <div onClick="{{ th.onClick }}" style="{{ th.style }}"></div>
                           </sc-for>
                         </div>
                       </div>
-                      <div style="{{ z.open.textColStyle }}">
+                      <div data-eb-textcol="1" style="{{ z.open.textColStyle }}">
                         <div style="{{ z.open.lineStyle1 }}">
                           <span style="{{ z.eyebrowStyle }}">{{ z.open.idx }} / {{ z.total }} — {{ z.open.year }}</span>
                           <div style="display:flex;align-items:center;gap:8px;">
@@ -2358,6 +2412,12 @@ class Component extends DCLogic {
     if (el) this.glideTo(el, el.scrollLeft + dir * Math.max(280, el.clientWidth * 0.6), D_GROUND);
   }
 
+  /* how long each print waits before arriving. In the 3D room they are laid out one after another
+     from the right, slowly enough to see the wall fill up */
+  dropDelay(i) {
+    const lay = typeof document !== "undefined" && document.documentElement.classList.contains("eb-3d");
+    return lay ? 520 + Math.min(1400, i * 110) : Math.min(DROP_STAGGER_MAX, i * DROP_STAGGER);
+  }
   railBox() {
     const el = this.state.zone ? this.refs2[this.state.zone].current : null;
     const h = this.state.railH || (el && el.clientHeight) || 0;
@@ -2379,12 +2439,13 @@ class Component extends DCLogic {
        equals the air beneath the lowest print, so the wall reads hung rather
        than pressed to one edge. */
     const HOOK_CREST = 14, LAB_BAND = 39;
-    const cardHz = Math.max(56, Math.round(railH * (this.state.mob ? 0.44 : 0.36)));
+    const cardHz = Math.max(56, Math.round(railH * (this.state.mob ? 0.44 : 0.30)));
     const maxDropz = Math.round(railH * 0.11);
     const blockH = HOOK_CREST + CLIP_DROP + CAPTION_H + cardHz;
     /* Wall and Grid share one content line: the wall sits higher than dead centre
        and the grid starts lower than the switch, meeting at the same height. */
-    const baseline = HOOK_CREST + Math.max(8, Math.round((railH - blockH) / 2) - Math.round(railH * 0.03));
+    /* desktop: hung a little higher, clear of the chairs and table on the floor */
+    const baseline = HOOK_CREST + Math.max(8, Math.round((railH - blockH) / 2) - Math.round(railH * (this.state.mob ? 0.03 : 0.10)));
     /* the rail head sits above the scroller, so the scroller's own middle is not
        the window's middle — half the head's height corrects for it. */
     const scEl = this.refs2[zone] && this.refs2[zone].current;
@@ -2478,7 +2539,8 @@ class Component extends DCLogic {
          directly on the OTHER resting cards — never via a shared backdrop layer
          over the open panel, so the panel itself can never end up blurred. */
       const recede = !isOpen && openIdx !== null;
-      const lift = !isOpen && !recede && this.state.hoverIdx === zone + ":" + i;
+      /* in the 3D room a print does not grow on hover: the visitor walks up to it instead (room3d.js) */
+      const lift = !isOpen && !recede && this.state.hoverIdx === zone + ":" + i && !(typeof document !== "undefined" && document.documentElement.classList.contains("eb-3d"));
       const cardStyle = [
         "position:absolute", `left:${x}px`, `top:${top}px`, `width:${cardW}px`, `height:${cardH}px`,
         "",
@@ -2492,7 +2554,7 @@ class Component extends DCLogic {
            opacity only: the hook, the wire and the label are pinned to this box's
            authored `top`, so nothing may move it — a rise here would leave the
            print hanging 28px below its own wire. */
-        isOpen || recede || this.state.entered ? "animation:none" : `animation:eb-drop-in ${DROP_MS}ms cubic-bezier(.22,.88,.3,1) ${DROP_BASE + Math.min(DROP_STAGGER_MAX, i * DROP_STAGGER)}ms both`
+        isOpen || recede || this.state.entered ? "animation:none" : `animation:eb-drop-in ${DROP_MS}ms cubic-bezier(.22,.88,.3,1) ${DROP_BASE + this.dropDelay(i)}ms both`
       ].join(";") + ";";
       const hoverOuterStyle = isOpen ? "" : "z-index:30;";
       const innerStyle = [
@@ -2543,7 +2605,7 @@ class Component extends DCLogic {
            the wire is in front of the wall, the label is painted on it, and the
            two must not cross. */
         labelStyle: isOpen ? "display:none;"
-          : `filter:none;opacity:${recede ? 0.4 : 1};transform:translateY(${lift ? Math.round(cardH * HOVER_GROW) : 0}px);transition:filter ${D_HERO}ms ${EASE},opacity ${D_HERO}ms ${EASE},transform ${D_PANEL}ms ${EASE};position:absolute;left:${x}px;top:${top + cardH + 12}px;width:${cardW}px;height:${CAPTION_H - 8}px;display:flex;flex-direction:column;gap:2px;overflow:visible;pointer-events:none;${recede || this.state.entered ? "animation:none;" : `animation:eb-line-in ${D_REVEAL}ms ${EASE} ${DROP_BASE + Math.min(DROP_STAGGER_MAX, i * DROP_STAGGER) + Math.round(DROP_MS * 0.6)}ms both;`}`,
+          : `filter:none;opacity:${recede ? 0.4 : 1};transform:translateY(${lift ? Math.round(cardH * HOVER_GROW) : 0}px);transition:filter ${D_HERO}ms ${EASE},opacity ${D_HERO}ms ${EASE},transform ${D_PANEL}ms ${EASE};position:absolute;left:${x}px;top:${top + cardH + 12}px;width:${cardW}px;height:${CAPTION_H - 8}px;display:flex;flex-direction:column;gap:2px;overflow:visible;pointer-events:none;${recede || this.state.entered ? "animation:none;" : `animation:eb-line-in ${D_REVEAL}ms ${EASE} ${DROP_BASE + this.dropDelay(i) + Math.round(DROP_MS * 0.6)}ms both;`}`,
         /* a one-sentence taste of the piece that fades in under the caption while its print is hovered */
         intro: (body1 || "").split(/(?<=[.!?])\s/)[0],
         dateLabel: (SHOOT_INFO[title] && SHOOT_INFO[title][1]) || year,
@@ -2606,14 +2668,18 @@ class Component extends DCLogic {
         ...(() => {
           const vw = typeof window !== "undefined" ? window.innerWidth : 1280, vh = typeof window !== "undefined" ? window.innerHeight : 800;
           const open = this.state.openPhase === 1;
-          const textW = Math.round(Math.min(540, Math.max(380, vw * 0.34)));
-          const stageW = vw - textW, pad = Math.round(Math.max(32, vw * 0.04));
-          const boxW = stageW - pad * 2, boxTop = Math.round(Math.max(56, vh * 0.08)), boxH = vh - boxTop - 150;
+          const in3d = typeof document !== "undefined" && document.documentElement.classList.contains("eb-3d") && !this.state.mob;
+          /* in the 3D room the print hangs on the wall with air around it, and the text is a wall label beside it */
+          const textW = in3d ? Math.round(Math.min(520, Math.max(380, vw * 0.29))) : Math.round(Math.min(540, Math.max(380, vw * 0.34)));
+          const stageW = vw - textW - (in3d ? Math.round(vw * 0.05) : 0), pad = Math.round(Math.max(32, vw * (in3d ? 0.06 : 0.04)));
+          const boxW = stageW - pad * 2, boxTop = Math.round(Math.max(56, vh * (in3d ? 0.17 : 0.08))), boxH = vh - boxTop - (in3d ? Math.round(vh * 0.25) + 40 : 150);
           const landscape = LANDSCAPE_TITLES.has(title);
           let w, h;
           if (!landscape) { h = Math.min(boxH, boxW * AR); w = h / AR; } else { w = Math.min(boxW, boxH * AR); h = w / AR; }
           w = Math.round(w); h = Math.round(h);
-          const x = Math.round(pad + (boxW - w) / 2), y = Math.round(boxTop + (boxH - h) / 2);
+          /* 3D: the print and its wall text are one group, centred on the wall with a short gap between them */
+          const gap3 = Math.round(Math.max(48, vw * 0.035)), left3 = Math.max(pad, Math.round((vw - (w + gap3 + textW)) / 2));
+          const x = in3d ? left3 : Math.round(pad + (boxW - w) / 2), y = Math.round(boxTop + (boxH - h) / 2);
           const dets = DETAILS[title] || [];
           const sel = this.state.detailSel;
           const bigId = (isOpen && sel != null && dets[sel]) ? dets[sel] : id;
@@ -2638,9 +2704,9 @@ class Component extends DCLogic {
             .concat(dets.map((did, di) => ({ style: mkThumb(did, sel === di, di + 1), onClick: () => this.setState({ detailSel: di }) })));
           return {
             sheetStyle, sheetImgStyle, plateThumbs: thumbs,
-            thumbRowStyle: `position:absolute;left:${x}px;width:${w}px;bottom:${44}px;z-index:4;display:flex;justify-content:center;gap:10px;`,
+            thumbRowStyle: `position:absolute;left:${x}px;width:${w}px;${in3d ? `top:${y + h + 26}px;` : `bottom:${44}px;`}z-index:4;display:flex;justify-content:center;gap:10px;`,   /* 3D: just under the print */
             stageStyle: "position:relative;flex:1;min-width:0;height:100%;",
-            textColStyle: `flex:none;width:${textW}px;box-sizing:border-box;height:100%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:30px 34px 0;overflow:hidden;border-left:1px solid rgba(14,14,14,.10);opacity:${open ? 1 : 0};transform:${open ? "none" : "translateX(56px)"};transition:opacity ${Math.round(DETAIL_MS * 0.7)}ms ${EASE} ${Math.round(DETAIL_MS * 0.3)}ms,transform ${DETAIL_MS}ms cubic-bezier(.2,.8,.2,1) ${Math.round(DETAIL_MS * 0.2)}ms;`
+            textColStyle: `${in3d ? `margin-right:${Math.max(24, vw - (left3 + w + gap3 + textW))}px;` : ""}flex:none;width:${textW}px;box-sizing:border-box;height:100%;min-height:0;display:flex;flex-direction:column;gap:10px;padding:30px 34px 0;overflow:hidden;border-left:1px solid rgba(14,14,14,.10);opacity:${open ? 1 : 0};transform:${open ? "none" : "translateX(56px)"};transition:opacity ${Math.round(DETAIL_MS * 0.7)}ms ${EASE} ${Math.round(DETAIL_MS * 0.3)}ms,transform ${DETAIL_MS}ms cubic-bezier(.2,.8,.2,1) ${Math.round(DETAIL_MS * 0.2)}ms;`
           };
         })(),
         lineStyle1: "display:flex;justify-content:space-between;align-items:baseline;gap:14px;" + lineAnim(ST_LINE),
